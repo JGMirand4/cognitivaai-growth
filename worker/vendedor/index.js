@@ -197,7 +197,12 @@ export async function admin(request, env, url) {
   const corpo = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
   if (url.pathname.endsWith('/config')) {
     if (typeof corpo.ativo === 'boolean') await env.VENDEDOR.put('config', JSON.stringify({ ativo: corpo.ativo }));
-    return Response.json({ config: await config(env), leads: Object.keys(LEADS).length, temChaveClaude: !!env.ANTHROPIC_API_KEY, temChaveEvolution: !!env.EVOLUTION_API_KEY });
+    let whatsapp = 'sem chave';
+    if (env.EVOLUTION_API_KEY) {
+      const r = await fetch(`${env.EVOLUTION_URL}/instance/connectionState/${env.EVOLUTION_INSTANCE}`, { headers: { apikey: env.EVOLUTION_API_KEY } });
+      whatsapp = r.ok ? (await r.json()).instance?.state : `erro ${r.status}`;
+    }
+    return Response.json({ config: await config(env), leads: Object.keys(LEADS).length, temChaveClaude: !!env.ANTHROPIC_API_KEY, whatsapp });
   }
   if (url.pathname.endsWith('/simular')) {
     const lead = LEADS[corpo.lead] || Object.values(LEADS)[0];

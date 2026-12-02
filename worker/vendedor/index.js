@@ -7,6 +7,9 @@ const MODELO = 'claude-opus-5-5';
 const PAUSA_JOAO_MS = 24 * 3600 * 1000;   // João escreveu manualmente: IA pausa 24h naquela conversa
 const DEBOUNCE_MS = 7000;                  // espera o cliente terminar de digitar várias mensagens
 const MAX_HIST = 40;
+const LIMITE_DIA_TOTAL = 80;   // mensagens da IA por dia, somando todas as conversas
+const LIMITE_DIA_CONVERSA = 20; // mensagens da IA por dia em uma mesma conversa
+const hojeRecife = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Recife' });
 
 // ---------- utilidades ----------
 const dormir = ms => new Promise(r => setTimeout(r, ms));
@@ -117,6 +120,18 @@ async function responder(env, chave, lead, destino, numero, idMsg) {
   await dormir(DEBOUNCE_MS);
   let conv = await lerConversa(env, chave);
   if (conv.ultimoIdCliente !== idMsg) return; // chegou mensagem mais nova: ela responde
+  // Limites diários: protegem o número contra comportamento de robô
+  const dia = hojeRecife();
+  const totalHoje = Number(await env.VENDEDOR.get('cota:' + dia)) || 0;
+  const daConversaHoje = conv.msgs.filter(m => m.de === 'ia' && new Date(m.ts).toLocaleDateString('sv-SE', { timeZone: 'America/Recife' }) === dia).length;
+  if (totalHoje >= LIMITE_DIA_TOTAL || daConversaHoje >= LIMITE_DIA_CONVERSA) {
+    if (!conv.avisoLimite || conv.avisoLimite !== dia) {
+      conv.avisoLimite = dia;
+      await salvarConversa(env, chave, conv);
+      await avisarJoao(env, lead, 'passar_para_joao', 'Limite diário de mensagens da IA atingido; responda você ou espere até amanhã.', numero);
+    }
+    return;
+  }
   const saida = await pensar(env, lead, conv.msgs);
 
   conv = await lerConversa(env, chave);
@@ -129,6 +144,7 @@ async function responder(env, chave, lead, destino, numero, idMsg) {
   conv.ultimaAcao = saida.acao;
   await salvarConversa(env, chave, conv);
 
+  await env.VENDEDOR.put('cota:' + dia, String(totalHoje + saida.mensagens.length), { expirationTtl: 3 * 86400 });
   for (const m of saida.mensagens) {
     await enviarTexto(env, destino, m, Math.min(800 + m.length * 15, 4000));
   }

@@ -317,5 +317,7 @@ ${encerrados.length ? encerrados.map(cartaoLead).join('') : '<div class="vazio">
 </main>
 <footer>CognitivaAI · este link é privado, não compartilhe</footer>
 </body></html>`;
-  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  // Marca este aparelho como interno: as visitas do João às prévias não contam nem geram aviso
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+    'Set-Cookie': 'cognitiva_interno=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax' } });
 }

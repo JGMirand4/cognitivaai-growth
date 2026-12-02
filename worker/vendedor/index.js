@@ -427,6 +427,7 @@ const ROBOS = /bot|crawl|spider|preview|WhatsApp|facebookexternalhit|Slack|Teleg
 export async function registrarVisita(env, slug, request) {
   const ua = request.headers.get('user-agent') || '';
   if (!slug || ROBOS.test(ua)) return;
+  if (/(^|;\s*)cognitiva_interno=1/.test(request.headers.get('cookie') || '')) return; // visita do próprio João
   const k = 'visitas:' + slug;
   const v = (await env.VENDEDOR.get(k, 'json')) || { total: 0 };
   v.total++; v.ultima = Date.now(); v.primeira ||= v.ultima;

@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clínica AMO (Odontologia) · Espinheiro, Recife</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clínica AMO (Odontologia) · Espinheiro, Recife">
+<meta property="og:description" content="Nota 4,9 no Google com 71 avaliações. Odontologia com atendimento humanizado, do check-up ao tratamento completo.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&h=630&q=72">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'16'%20fill%3D'%230b3f3a'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-family%3D'Georgia%2Cserif'%20font-size%3D'28'%20font-weight%3D'600'%20fill%3D'white'%20text-anchor%3D'middle'%3ECA%3C%2Ftext%3E%3C%2Fsvg%3E">
 <meta name="description" content="Odontologia com atendimento humanizado, do check-up ao tratamento completo. Espinheiro, Recife.">
 <meta name="theme-color" content="#0f766e">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dentist","name":"Clínica AMO (Odontologia)","address":"R. Bernardino Soares da Silva, Nº 57 - Espinheiro, Recife - PE, 52020-080","telephone":"(81) 99607-0229","aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":71}}</script>
 <style>
 :root{--cor:#0f766e;--clara:#d5f5ef;--escura:#0b3f3a;--fundo:#fbfaf8;--texto:#1c1917;--suave:#5c5752;--borda:#ebe7e2;--card:#fff;--raio:22px;--sombra:0 1px 2px rgba(28,25,23,.04),0 12px 32px -12px rgba(28,25,23,.12)}
@@ -43,6 +49,7 @@ nav a:hover{color:var(--cor)}
 .selo{display:inline-flex;align-items:center;gap:8px;color:var(--cor);font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
 .selo:before{content:"";width:22px;height:2px;background:var(--cor);border-radius:2px}
 .hero h1{font-size:clamp(2.2rem,5vw,3.7rem);margin:14px 0 18px}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--cor)}
 .hero p.sub{color:var(--suave);font-size:1.13rem;max-width:36ch}
 .acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
@@ -109,7 +116,32 @@ section{padding:84px 0}
 .cta h2{color:#fff;font-size:clamp(1.7rem,3.2vw,2.4rem);margin-bottom:12px}
 .cta p{opacity:.9;margin-bottom:26px}
 .cta .btn{background:#fff;color:var(--escura);box-shadow:none}
-.rodape{padding:36px 0 40px;color:var(--suave);font-size:.84rem;text-align:center;line-height:1.8}
+.rodape{background:#fff;border-top:1px solid var(--borda);padding:48px 0 36px;color:var(--suave);font-size:.92rem}
+.rodape .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;margin-bottom:28px}
+.rodape h4{font:600 .78rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--escura);margin-bottom:8px}
+.rodape p{line-height:1.7}.rodape .marca{margin-bottom:12px}
+.rodape a{text-decoration:none;color:var(--cor);font-weight:500}
+.rodape .legal{border-top:1px solid var(--borda);padding-top:20px;font-size:.8rem;text-align:center}
+.faixa{border-block:1px solid var(--borda);background:#fff}
+.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.faixa .wrap>div{padding:22px 10px;border-left:1px solid var(--borda)}
+.faixa .wrap>div:first-child{border-left:0}
+.faixa b{display:block;font:600 1.45rem Fraunces,serif;color:var(--escura);line-height:1.2}
+.faixa span{font-size:.82rem;color:var(--suave)}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:p}
+.passo{position:relative;background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:28px 26px 26px;overflow:hidden}
+.passo .num{font:italic 600 3rem Fraunces,serif;color:var(--clara);position:absolute;right:18px;top:6px;line-height:1}
+.passo h3{font-size:1.2rem;margin:4px 0 8px;position:relative}
+.passo p{color:var(--suave);font-size:.95rem;position:relative}
+.passos-sec{padding-top:0}
+.destaque{margin:0 auto 26px;max-width:860px;text-align:center;position:relative;padding:8px 20px 10px}
+.destaque .aspas{font:600 5rem/1 Fraunces,serif;color:var(--cor);opacity:.35;display:block;height:46px}
+.destaque blockquote{font:italic 500 clamp(1.15rem,2.4vw,1.5rem)/1.5 Fraunces,serif;color:var(--escura)}
+.destaque figcaption{margin-top:14px;color:var(--suave);font-size:.9rem}
+.destaque figcaption span{color:#d97706;letter-spacing:1px}
+.serv{position:relative;overflow:hidden}
+.serv:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--cor),transparent);opacity:0;transition:opacity .2s}
+.serv:hover:before{opacity:1}
 .flutua{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
 .zap{width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .zap svg{width:30px;height:30px;fill:#fff}
@@ -162,6 +194,11 @@ section{padding:84px 0}
   .barra .btn{flex:1;padding:13px 10px;font-size:.95rem}
   .barra .btn.sec .ico{color:var(--cor)}
   .rodape{padding-bottom:110px}
+  .rodape .cols{grid-template-columns:1fr;gap:20px}
+  .faixa .wrap{grid-template-columns:repeat(2,1fr)}
+  .faixa .wrap>div:nth-child(3){border-left:0}
+  .faixa .wrap>div:nth-child(n+3){border-top:1px solid var(--borda)}
+  .passos{grid-template-columns:1fr;gap:12px}
   .ia{right:12px;left:12px;width:auto;bottom:84px;height:calc(100dvh - 110px)}
 }
 @media (min-width:901px) and (max-width:1060px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -179,7 +216,7 @@ section{padding:84px 0}
 <section class="hero"><div class="wrap">
   <div>
     <span class="selo">Odontologia · Espinheiro</span>
-    <h1>Seu sorriso em boas mãos, em Espinheiro.</h1>
+    <h1>Seu sorriso em <em>boas mãos</em>, em Espinheiro.</h1>
     <p class="sub">Odontologia com atendimento humanizado, do check-up ao tratamento completo.</p>
     <div class="acoes">
       <a class="btn" href="https://wa.me/5581996070229?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20AMO%20(Odontologia)%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar pelo WhatsApp <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
@@ -196,6 +233,12 @@ section{padding:84px 0}
   </div>
 </div></section>
 
+<div class="faixa"><div class="wrap">
+  <div><b>4,9 ★</b><span>nota no Google</span></div><div><b>71</b><span>avaliações</span></div>
+  <div><b>24h</b><span>tire dúvidas com a assistente</span></div>
+  <div><b>Espinheiro</b><span>Recife, PE</span></div>
+</div></div>
+
 <section id="servicos"><div class="wrap">
   <div class="titulo-sec rev"><span class="selo">Serviços</span><h2>Como podemos cuidar de você</h2><p>Atendimento com planejamento individual e acompanhamento próximo.</p></div>
   <div class="grid"><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5c-1.5-1.3-3-2-4.5-2C5 3.5 3.5 5.5 3.5 8c0 2.2 1 3.6 1.6 5.2.6 1.7.6 3.6 1 5.4.3 1.4.7 2.4 1.7 2.4 1.6 0 1.4-5 4.2-5s2.6 5 4.2 5c1 0 1.4-1 1.7-2.4.4-1.8.4-3.7 1-5.4.6-1.6 1.6-3 1.6-5.2 0-2.5-1.5-4.5-4-4.5-1.5 0-3 .7-4.5 2z"/></svg></div><h3>Avaliação e limpeza</h3><p>Check-up completo, profilaxia e um plano de tratamento claro.</p></div><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg></div><h3>Clareamento dental</h3><p>Técnicas de consultório e caseiras, com acompanhamento profissional.</p></div><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div><h3>Implantes</h3><p>Reabilitação para devolver função e estética ao sorriso.</p></div><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></div><h3>Ortodontia e alinhadores</h3><p>Aparelhos fixos e alinhadores transparentes.</p></div><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></div><h3>Lentes e facetas</h3><p>Planejamento estético personalizado para o seu sorriso.</p></div><div class="card serv rev"><div class="ib"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.9 4.9l.7.7"/></svg></div><h3>Urgência</h3><p>Dor de dente? Fale com a gente pelo WhatsApp.</p></div></div>
@@ -211,12 +254,19 @@ section{padding:84px 0}
   </div>
 </div></section>
 
+<section class="passos-sec"><div class="wrap">
+  <div class="titulo-sec rev"><span class="selo">Primeira visita</span><h2>Como funciona o seu primeiro atendimento</h2></div>
+  <div class="passos"><div class="passo rev"><span class="num">01</span><h3>Agende pelo WhatsApp</h3><p>Escolha o melhor dia e horário direto com a nossa equipe.</p></div><div class="passo rev"><span class="num">02</span><h3>Avaliação completa</h3><p>Conversa, exame clínico e todas as suas dúvidas esclarecidas.</p></div><div class="passo rev"><span class="num">03</span><h3>Plano sob medida</h3><p>Você sai com um plano de tratamento claro, no seu ritmo.</p></div></div>
+</div></section>
+
 <section id="depoimentos"><div class="wrap">
   <div class="titulo-sec rev"><span class="selo">Depoimentos</span><h2>Quem já foi atendido recomenda</h2><p>Avaliações reais publicadas no Google.</p></div>
-  <div class="grid"><div class="card depo rev"><div class="topo"><div class="av">SS</div><div><b>Sandra Silva</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">★★★★★</div><p>Atendimento com excelência e amor.!!❤️
-Nós da Instituição Vila Betânia, somos gratos pelo imenso carinho e atenção e cuidado sempre,  no atendimento para com as  nossas crianças e adolescentes. Gratidão sempre🙏</p></div><div class="card depo rev"><div class="topo"><div class="av">PF</div><div><b>Paula Faria</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">★★★★★</div><p>Eu não tenho palavras pra expressar a minha admiração e lealdade sobre doutora Patrícia.
+  <figure class="destaque rev"><span class="aspas">“</span><blockquote>Eu não tenho palavras pra expressar a minha admiração e lealdade sobre doutora Patrícia.
 Ela eh quem cuida do meu sorriso desde 2008. Não largo nunca. Moro fora do Brasil e sempre que estou em Recife eu marco consulta.
-Ela eh um doce! A…</p></div><div class="card depo rev"><div class="topo"><div class="av">MA</div><div><b>Mario Azevedo</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">★★★★★</div><p>Dra Patrícia Madeira ,
+Ela eh um doce! A competência nem se fala. É paciente, calma, cuidadosa, estudiosa.
+Eu sou complet…</blockquote><figcaption>Paula Faria · <span>★★★★★</span> no Google</figcaption></figure>
+  <div class="grid"><div class="card depo rev"><div class="topo"><div class="av">SS</div><div><b>Sandra Silva</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">★★★★★</div><p>Atendimento com excelência e amor.!!❤️
+Nós da Instituição Vila Betânia, somos gratos pelo imenso carinho e atenção e cuidado sempre,  no atendimento para com as  nossas crianças e adolescentes. Gratidão sempre🙏</p></div><div class="card depo rev"><div class="topo"><div class="av">MA</div><div><b>Mario Azevedo</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">★★★★★</div><p>Dra Patrícia Madeira ,
 Profissional de primeiríssima categoria e um ser humano fora de série ! Somente ela conseguiu resolver definitivamente meu problema de dentes que se quebravam com o bruxismo analisando meticulosamente cada detalhe…</p></div></div>
 </div></section>
 
@@ -252,10 +302,14 @@ Profissional de primeiríssima categoria e um ser humano fora de série ! Soment
 </div></div></section>
 </main>
 
-<div class="rodape wrap">
-  © 2026 Clínica AMO (Odontologia) · Espinheiro, Recife – PE · Responsável técnico: CRO-PE a informar<br>
-  Fotos ilustrativas: Unsplash · Site e assistente IA por <b>CognitivaAI</b>
-</div>
+<footer class="rodape"><div class="wrap">
+  <div class="cols">
+    <div><a class="marca" href="#"><div class="mono">CA</div><span>Clínica AMO (Odontologia)</span></a><p>Odontologia com atendimento humanizado, do check-up ao tratamento completo.</p></div>
+    <div><h4>Endereço</h4><p>R. Bernardino Soares da Silva, Nº 57 - Espinheiro, Recife - PE, 52020-080</p></div>
+    <div><h4>Contato</h4><p><a href="https://wa.me/5581996070229?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Cl%C3%ADnica%20AMO%20(Odontologia)%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">WhatsApp</a><br><a href="tel:81996070229">(81) 99607-0229</a></p></div>
+  </div>
+  <div class="legal">© 2026 Clínica AMO (Odontologia) · Responsável técnico: CRO-PE a informar · Fotos ilustrativas: Unsplash · Site e assistente IA por <b>CognitivaAI</b></div>
+</div></footer>
 
 <div class="flutua">
   <button class="ia-btn" onclick="abrirIA()"><span class="dot"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg></span>Assistente IA · tire suas dúvidas</button>

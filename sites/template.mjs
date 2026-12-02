@@ -29,6 +29,7 @@ export function renderSite(d, agencia, { previa = true } = {}) {
   const mapa = `https://www.google.com/maps?q=${encodeURIComponent(d.nome + ', ' + d.endereco)}&output=embed`;
   const reviews = (d.reviews || []).filter(r => r.texto && r.texto.length > 40 && r.nota >= 4).slice(0, 3);
   const contatoAgencia = agencia.whatsapp ? wa(agencia.whatsapp, `Oi ${agencia.contato}! Vi a prévia do site ${da(nome)} e quero saber mais.`) : '';
+  const destaque = reviews.length > 1 ? [...reviews].sort((a, b) => b.texto.length - a.texto.length)[0] : null;
   const horarios = (d.horarios || []).map(x => { const [dia, ...r] = x.split(': '); return [dia, r.join(': ')]; });
 
   return `<!doctype html>
@@ -37,12 +38,18 @@ export function renderSite(d, agencia, { previa = true } = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(nome)} · ${esc(d.bairro)}, Recife</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(nome)} · ${esc(d.bairro)}, Recife">
+<meta property="og:description" content="${d.nota ? `Nota ${nota(d.nota)} no Google com ${d.avaliacoes} avaliações. ` : ''}${esc(n.subtitulo)}">
+<meta property="og:image" content="${imgHero.replace('w=1400', 'w=1200&h=630')}">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='${pal.escura}'/><text x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='600' fill='white' text-anchor='middle'>${iniciais(nome)}</text></svg>`)}">
 <meta name="description" content="${esc(n.subtitulo)} ${esc(d.bairro)}, Recife.">
 <meta name="theme-color" content="${pal.cor}">
 ${previa ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': d.nicho === 'Odontologia' ? 'Dentist' : 'BeautySalon',
     name: nome, address: d.endereco, telephone: d.telefone,
@@ -80,6 +87,7 @@ nav a:hover{color:var(--cor)}
 .selo{display:inline-flex;align-items:center;gap:8px;color:var(--cor);font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
 .selo:before{content:"";width:22px;height:2px;background:var(--cor);border-radius:2px}
 .hero h1{font-size:clamp(2.2rem,5vw,3.7rem);margin:14px 0 18px}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--cor)}
 .hero p.sub{color:var(--suave);font-size:1.13rem;max-width:36ch}
 .acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
@@ -146,7 +154,32 @@ section{padding:84px 0}
 .cta h2{color:#fff;font-size:clamp(1.7rem,3.2vw,2.4rem);margin-bottom:12px}
 .cta p{opacity:.9;margin-bottom:26px}
 .cta .btn{background:#fff;color:var(--escura);box-shadow:none}
-.rodape{padding:36px 0 40px;color:var(--suave);font-size:.84rem;text-align:center;line-height:1.8}
+.rodape{background:#fff;border-top:1px solid var(--borda);padding:48px 0 36px;color:var(--suave);font-size:.92rem}
+.rodape .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;margin-bottom:28px}
+.rodape h4{font:600 .78rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--escura);margin-bottom:8px}
+.rodape p{line-height:1.7}.rodape .marca{margin-bottom:12px}
+.rodape a{text-decoration:none;color:var(--cor);font-weight:500}
+.rodape .legal{border-top:1px solid var(--borda);padding-top:20px;font-size:.8rem;text-align:center}
+.faixa{border-block:1px solid var(--borda);background:#fff}
+.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.faixa .wrap>div{padding:22px 10px;border-left:1px solid var(--borda)}
+.faixa .wrap>div:first-child{border-left:0}
+.faixa b{display:block;font:600 1.45rem Fraunces,serif;color:var(--escura);line-height:1.2}
+.faixa span{font-size:.82rem;color:var(--suave)}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:p}
+.passo{position:relative;background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:28px 26px 26px;overflow:hidden}
+.passo .num{font:italic 600 3rem Fraunces,serif;color:var(--clara);position:absolute;right:18px;top:6px;line-height:1}
+.passo h3{font-size:1.2rem;margin:4px 0 8px;position:relative}
+.passo p{color:var(--suave);font-size:.95rem;position:relative}
+.passos-sec{padding-top:0}
+.destaque{margin:0 auto 26px;max-width:860px;text-align:center;position:relative;padding:8px 20px 10px}
+.destaque .aspas{font:600 5rem/1 Fraunces,serif;color:var(--cor);opacity:.35;display:block;height:46px}
+.destaque blockquote{font:italic 500 clamp(1.15rem,2.4vw,1.5rem)/1.5 Fraunces,serif;color:var(--escura)}
+.destaque figcaption{margin-top:14px;color:var(--suave);font-size:.9rem}
+.destaque figcaption span{color:#d97706;letter-spacing:1px}
+.serv{position:relative;overflow:hidden}
+.serv:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--cor),transparent);opacity:0;transition:opacity .2s}
+.serv:hover:before{opacity:1}
 .flutua{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
 .zap{width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .zap svg{width:30px;height:30px;fill:#fff}
@@ -199,6 +232,11 @@ section{padding:84px 0}
   .barra .btn{flex:1;padding:13px 10px;font-size:.95rem}
   .barra .btn.sec .ico{color:var(--cor)}
   .rodape{padding-bottom:110px}
+  .rodape .cols{grid-template-columns:1fr;gap:20px}
+  .faixa .wrap{grid-template-columns:repeat(2,1fr)}
+  .faixa .wrap>div:nth-child(3){border-left:0}
+  .faixa .wrap>div:nth-child(n+3){border-top:1px solid var(--borda)}
+  .passos{grid-template-columns:1fr;gap:12px}
   .ia{right:12px;left:12px;width:auto;bottom:84px;height:calc(100dvh - 110px)}
 }
 @media (min-width:901px) and (max-width:1060px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -216,7 +254,7 @@ ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.n
 <section class="hero"><div class="wrap">
   <div>
     <span class="selo">${esc(n.selo)} · ${esc(d.bairro)}</span>
-    <h1>${esc(n.titulo(d.bairro))}</h1>
+    <h1>${n.titulo(esc(d.bairro))}</h1>
     <p class="sub">${esc(n.subtitulo)}</p>
     <div class="acoes">
       <a class="btn" href="${zap}" target="_blank" rel="noopener">Agendar pelo WhatsApp ${ic('seta')}</a>
@@ -233,6 +271,12 @@ ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.n
   </div>
 </div></section>
 
+<div class="faixa"><div class="wrap">
+  ${d.nota ? `<div><b>${nota(d.nota)} ★</b><span>nota no Google</span></div><div><b>${d.avaliacoes}</b><span>avaliações</span></div>` : ''}
+  <div><b>24h</b><span>tire dúvidas com a assistente</span></div>
+  <div><b>${esc(d.bairro)}</b><span>Recife, PE</span></div>
+</div></div>
+
 <section id="servicos"><div class="wrap">
   <div class="titulo-sec rev"><span class="selo">Serviços</span><h2>Como podemos cuidar de você</h2><p>Atendimento com planejamento individual e acompanhamento próximo.</p></div>
   <div class="grid">${n.servicos.map(([i, t, p]) => `<div class="card serv rev"><div class="ib">${ic(i)}</div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
@@ -248,9 +292,15 @@ ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.n
   </div>
 </div></section>
 
+<section class="passos-sec"><div class="wrap">
+  <div class="titulo-sec rev"><span class="selo">Primeira visita</span><h2>Como funciona o seu primeiro atendimento</h2></div>
+  <div class="passos">${n.passos.map(([t, p], i) => `<div class="passo rev"><span class="num">0${i + 1}</span><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+</div></section>
+
 ${reviews.length ? `<section id="depoimentos"><div class="wrap">
   <div class="titulo-sec rev"><span class="selo">Depoimentos</span><h2>Quem já foi atendido recomenda</h2><p>Avaliações reais publicadas no Google.</p></div>
-  <div class="grid">${reviews.map(r => `<div class="card depo rev"><div class="topo"><div class="av">${esc(iniciais(r.autor) || '★')}</div><div><b>${esc(r.autor)}</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">${'★'.repeat(r.nota)}</div><p>${esc(r.texto.length > 240 ? r.texto.slice(0, 237).trimEnd() + '…' : r.texto)}</p></div>`).join('')}</div>
+  ${(() => { const r = destaque; if (!r) return ''; return `<figure class="destaque rev"><span class="aspas">“</span><blockquote>${esc(r.texto.length > 320 ? r.texto.slice(0, 317).trimEnd() + '…' : r.texto)}</blockquote><figcaption>${esc(r.autor)} · <span>${'★'.repeat(r.nota)}</span> no Google</figcaption></figure>`; })()}
+  <div class="grid">${reviews.filter(r => r !== destaque).map(r => `<div class="card depo rev"><div class="topo"><div class="av">${esc(iniciais(r.autor) || '★')}</div><div><b>${esc(r.autor)}</b><small><svg class="g" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2H12v3.9h6c-.1 1-.8 2.5-2.3 3.5l3.5 2.7c2.1-1.9 3.4-4.8 3.4-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-.9.6-2.2 1.1-3.8 1.1-2.9 0-5.4-1.9-6.3-4.6l-3.6 2.8C3.9 20.5 7.6 23 12 23z"/><path fill="#FBBC05" d="M5.7 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1L2.1 7.1C1.4 8.6 1 10.2 1 12s.4 3.4 1.1 4.9z"/><path fill="#EA4335" d="M12 5.3c2.1 0 3.5.9 4.3 1.7l3.1-3C17.5 2.1 15 1 12 1 7.6 1 3.9 3.5 2.1 7.1l3.6 2.8C6.6 7.2 9.1 5.3 12 5.3z"/></svg> Google</small></div></div><div class="est">${'★'.repeat(r.nota)}</div><p>${esc(r.texto.length > 240 ? r.texto.slice(0, 237).trimEnd() + '…' : r.texto)}</p></div>`).join('')}</div>
 </div></section>` : ''}
 
 <section class="ia-sec"><div class="wrap rev">
@@ -285,10 +335,14 @@ ${reviews.length ? `<section id="depoimentos"><div class="wrap">
 </div></div></section>
 </main>
 
-<div class="rodape wrap">
-  © ${new Date().getFullYear()} ${esc(nome)} · ${esc(d.bairro)}, Recife – PE${n.rodapeLegal ? ` · ${esc(n.rodapeLegal)}` : ''}<br>
-  Fotos ilustrativas: Unsplash · Site e assistente IA por <b>${esc(agencia.nome)}</b>
-</div>
+<footer class="rodape"><div class="wrap">
+  <div class="cols">
+    <div><a class="marca" href="#"><div class="mono">${esc(iniciais(nome))}</div><span>${esc(nome)}</span></a><p>${esc(n.subtitulo)}</p></div>
+    <div><h4>Endereço</h4><p>${esc(d.endereco)}</p></div>
+    <div><h4>Contato</h4><p>${d.whatsapp ? `<a href="${zap}" target="_blank" rel="noopener">WhatsApp</a><br>` : ''}${d.telefone ? `<a href="tel:${esc(d.telefone.replace(/\D/g, ''))}">${esc(d.telefone)}</a>` : ''}</p></div>
+  </div>
+  <div class="legal">© ${new Date().getFullYear()} ${esc(nome)}${n.rodapeLegal ? ` · ${esc(n.rodapeLegal)}` : ''} · Fotos ilustrativas: Unsplash · Site e assistente IA por <b>${esc(agencia.nome)}</b></div>
+</div></footer>
 
 <div class="flutua">
   <button class="ia-btn" onclick="abrirIA()"><span class="dot">${ic('brilho')}</span>Assistente IA · tire suas dúvidas</button>

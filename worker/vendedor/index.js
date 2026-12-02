@@ -271,6 +271,11 @@ export function aberturaD0(zap, l) {
   ];
   return v[variante(zap, v.length)]();
 }
+// Retorno para quem abriu a prévia e não respondeu (não revela que sabemos da visita)
+const RETORNO_ABRIU = [
+  l => ['E aí, o que achou do site?', 'Se quiser mudar alguma coisa, tipo cores, fotos ou os serviços, me fala que eu ajusto pra ficar a cara de vocês'],
+  l => [`Conseguiram ver como ficou o site ${l.artigo === 'o' ? 'do' : 'da'} ${l.curto || l.nome}?`, 'Qualquer ajuste que quiserem, é só falar'],
+];
 const RETORNOS = {
   D2: l => ['Oi! Conseguiu dar uma olhada?'],
   D5: l => [
@@ -327,8 +332,28 @@ export async function cicloFunil(env) {
   }
 
   // envia no máximo 1 mensagem por ciclo (espalha os envios, parece humano)
-  const vez = Object.entries(f.ativos).find(([, a]) => a.status === 'aguardando' && a.etapa !== 'fim' && a.proximoEm <= agora);
   let enviado = null;
+  // 1º: quem abriu a prévia há 3h ou mais e não respondeu (lead quente)
+  for (const [zap, a] of Object.entries(f.ativos)) {
+    if (a.status !== 'aguardando' || !a.D0 || a.abriuEnviado || a.etapa === 'fim') continue;
+    const vis = await env.VENDEDOR.get('visitas:' + LEADS[zap]?.slug, 'json');
+    if (!vis?.primeira || agora - vis.primeira < 3 * 3600 * 1000) continue;
+    const ultimaNossa = Math.max(a.D0 || 0, a.D2 || 0, a.D5 || 0, a.D10 || 0);
+    if (agora - ultimaNossa < 3 * 3600 * 1000) continue; // não colar em outra mensagem nossa
+    const l = { ...LEADS[zap], artigo: artigoDe(LEADS[zap].curto || LEADS[zap].nome) };
+    const baloes = RETORNO_ABRIU[variante(zap, RETORNO_ABRIU.length)](l);
+    const chave = chaveTelefone(zap);
+    const conv = await lerConversa(env, chave);
+    conv.recentesIA = [...(conv.recentesIA || []), ...baloes.map(b => b.trim())].slice(-10);
+    for (const b of baloes) conv.msgs.push({ de: 'joao', texto: b, ts: agora });
+    await salvarConversa(env, chave, conv);
+    for (const b of baloes) await enviarTexto(env, zap, b, Math.min(1500 + b.length * 30, 6000));
+    a.abriuEnviado = agora;
+    a.proximoEm = Math.max(a.proximoEm, agora + 2 * DIA); // empurra o próximo retorno
+    enviado = `${l.curto || l.nome} · retorno de quem abriu`;
+    break;
+  }
+  const vez = enviado ? null : Object.entries(f.ativos).find(([, a]) => a.status === 'aguardando' && a.etapa !== 'fim' && a.proximoEm <= agora);
   if (vez) {
     const [zap, a] = vez;
     const l = { ...LEADS[zap], artigo: artigoDe(LEADS[zap].nome) };

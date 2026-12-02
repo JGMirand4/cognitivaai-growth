@@ -15,7 +15,8 @@ export const NICHOS = {
       [U('photo-1598256989800-fe5f95da9787'), U('photo-1643660527098-559f89e45a92')],
     ],
     selo: 'Odontologia',
-    titulo: b => `Seu sorriso em boas mãos, em ${b}.`,
+    titulo: b => `Seu sorriso em <em>boas mãos</em>, em ${b}.`,
+    passos: [['Agende pelo WhatsApp', 'Escolha o melhor dia e horário direto com a nossa equipe.'], ['Avaliação completa', 'Conversa, exame clínico e todas as suas dúvidas esclarecidas.'], ['Plano sob medida', 'Você sai com um plano de tratamento claro, no seu ritmo.']],
     subtitulo: 'Odontologia com atendimento humanizado, do check-up ao tratamento completo.',
     quem: 'pacientes',
     servicos: [
@@ -46,7 +47,8 @@ export const NICHOS = {
       [U('photo-1713085085470-fba013d67e65'), U('photo-1647004692483-c5d942fe1137')],
     ],
     selo: 'Estética e bem-estar',
-    titulo: b => `Cuidado, bem-estar e autoestima, em ${b}.`,
+    titulo: b => `Cuidado, bem-estar e <em>autoestima</em>, em ${b}.`,
+    passos: [['Agende pelo WhatsApp', 'Escolha o melhor dia e horário direto com a nossa equipe.'], ['Avaliação individual', 'Entendemos sua pele, sua rotina e o que você deseja.'], ['Protocolo personalizado', 'Um plano pensado para você, com acompanhamento de perto.']],
     subtitulo: 'Tratamentos faciais e corporais com atenção a cada detalhe.',
     quem: 'clientes',
     servicos: [

@@ -4,6 +4,12 @@ import { NICHOS } from './nichos.mjs';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wa = (num, txt) => `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
 
+// Artigo de gênero para o nome do negócio ("o Buddha Spa", "a Toque Dental")
+export function artigo(nome) {
+  return /^(spa|studio|est[uú]dio|espa[cç]o|n[uú]cleo|centro|consult[oó]rio|buddha|dr\.?\s|instituto|sal[aã]o|ateli[eê])/i.test(nome) ? 'o' : 'a';
+}
+export const da = nome => (artigo(nome) === 'o' ? 'do ' : 'da ') + nome;
+
 export function nomeCurto(nome) {
   // "Dr. Rodrigo Jucá | Precision Odontologia" -> "Dr. Rodrigo Jucá"; remove sufixos de SEO do Google Maps
   return nome.split(/\s[|•–]\s|\s-\s/)[0].trim();
@@ -12,12 +18,12 @@ export function nomeCurto(nome) {
 export function renderSite(d, agencia, { previa = true } = {}) {
   const n = NICHOS[d.nicho] || NICHOS.Odontologia;
   const nome = nomeCurto(d.nome);
-  const zap = d.whatsapp ? wa(d.whatsapp, `Olá! Vim pelo site da ${nome} e gostaria de agendar um horário.`) : '#contato';
+  const zap = d.whatsapp ? wa(d.whatsapp, `Olá! Vim pelo site ${da(nome)} e gostaria de agendar um horário.`) : '#contato';
   const estrelas = d.nota ? '★'.repeat(Math.round(d.nota)) + '☆'.repeat(5 - Math.round(d.nota)) : '';
   const mapa = `https://www.google.com/maps?q=${encodeURIComponent(d.nome + ', ' + d.endereco)}&output=embed`;
   const reviews = (d.reviews || []).filter(r => r.texto && r.texto.length > 40 && r.nota >= 4).slice(0, 3);
   const contatoAgencia = agencia.whatsapp
-    ? wa(agencia.whatsapp, `Oi ${agencia.contato}! Vi a prévia do site da ${nome} e quero saber mais.`) : '';
+    ? wa(agencia.whatsapp, `Oi ${agencia.contato}! Vi a prévia do site ${da(nome)} e quero saber mais.`) : '';
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -140,7 +146,7 @@ ${previa ? `<div class="previa">✨ Prévia gratuita criada pela <b>${esc(agenci
       <button class="btn sec" onclick="abrirIA()">Tirar dúvidas agora</button>
     </div>
   </div>
-  <img src="${n.imagens.hero}" alt="Ambiente da ${esc(nome)}" loading="eager">
+  <img src="${n.imagens.hero}" alt="Ambiente ${esc(da(nome))}" loading="eager">
 </div></section>
 
 <section id="servicos"><div class="wrap">
@@ -149,9 +155,9 @@ ${previa ? `<div class="previa">✨ Prévia gratuita criada pela <b>${esc(agenci
 </div></section>
 
 <section class="sobre" id="sobre"><div class="wrap">
-  <img src="${n.imagens.sobre}" alt="Recepção da ${esc(nome)}" loading="lazy">
+  <img src="${n.imagens.sobre}" alt="Recepção ${esc(da(nome))}" loading="lazy">
   <div>
-    <h2>Por que escolher a ${esc(nome)}</h2>
+    <h2>Por que escolher ${esc(artigo(nome))} ${esc(nome)}</h2>
     <ul>${n.diferenciais.map(([t, p]) => `<li><b>${esc(t)}</b><span>${esc(p)}</span></li>`).join('')}
     ${d.avaliacoes ? `<li><b>${d.avaliacoes} avaliações no Google</b><span>Nota ${String(d.nota).replace('.', ',')} dada por quem já foi atendido.</span></li>` : ''}</ul>
   </div>
@@ -188,8 +194,8 @@ ${d.whatsapp ? `<a class="zap" href="${zap}" target="_blank" rel="noopener" aria
 
 <button class="ia-btn" onclick="abrirIA()"><span class="dot">✦</span><span class="txt">Assistente IA · tire suas dúvidas</span></button>
 <div class="ia" id="ia" role="dialog" aria-label="Assistente virtual">
-  <div class="ia-top"><div><b>Assistente da ${esc(nome)}</b><small>Responde na hora, 24h por dia</small></div><button onclick="fecharIA()" aria-label="Fechar">×</button></div>
-  <div class="ia-msgs" id="msgs"><div class="msg bot">Olá! 👋 Sou a assistente virtual da ${esc(nome)}. Posso ajudar com horários, endereço, serviços e agendamento. Como posso ajudar?</div></div>
+  <div class="ia-top"><div><b>Assistente ${esc(da(nome))}</b><small>Responde na hora, 24h por dia</small></div><button onclick="fecharIA()" aria-label="Fechar">×</button></div>
+  <div class="ia-msgs" id="msgs"><div class="msg bot">Olá! 👋 Sou a assistente virtual ${esc(da(nome))}. Posso ajudar com horários, endereço, serviços e agendamento. Como posso ajudar?</div></div>
   <div class="sugs" id="sugs">${n.sugestoesChat.map(s => `<button>${esc(s)}</button>`).join('')}</div>
   <form id="f"><input id="q" placeholder="Digite sua pergunta..." autocomplete="off" maxlength="400"><button>Enviar</button></form>
   <div class="ia-aviso">Assistente de IA${previa ? ` · demonstração ${esc(agencia.nome)}` : ''}</div>

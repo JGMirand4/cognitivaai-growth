@@ -1,17 +1,18 @@
 // Worker das prévias: serve os sites estáticos (dist/) e o endpoint do assistente IA.
+import { PAGINAS, DADOS } from './sites.js';
 // IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
 
 const LIMITE_MSGS = 10;
 const LIMITE_CHARS = 400;
 
 function promptSistema(d) {
-  return `Você é a assistente virtual da ${d.nome}, ${d.nicho === 'Odontologia' ? 'clínica odontológica' : 'clínica de estética'} no bairro ${d.bairro}, Recife-PE.
+  return `Você é a assistente virtual de ${d.nome}, ${d.nicho === 'Odontologia' ? 'clínica odontológica' : 'clínica de estética'} no bairro ${d.bairro}, Recife-PE.
 Responda em português do Brasil, de forma simpática, curta (no máximo 3 frases) e objetiva.
 
 Informações confirmadas:
 - Endereço: ${d.endereco}
 - Telefone: ${d.telefone || 'não informado'}
-- WhatsApp para agendamento: ${d.whatsapp ? '+' + d.whatsapp : 'não informado'}
+- WhatsApp para agendamento: ${d.whatsapp ? d.whatsapp.replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') : 'não informado'}
 - Horários: ${d.horarios?.length ? d.horarios.join('; ') : 'não informados, oriente a confirmar pelo WhatsApp'}
 - Avaliação no Google: ${d.nota ?? '-'} estrelas (${d.avaliacoes} avaliações)
 - O que pacientes dizem: ${(d.reviews || []).map(r => `"${r.texto}"`).join(' | ') || '-'}
@@ -58,9 +59,8 @@ async function chat(request, env) {
     .map(m => ({ role: m.role, content: m.content.slice(0, LIMITE_CHARS) }));
   if (!slug || !mensagens.length || mensagens.at(-1).role !== 'user') return Response.json({ erro: 'entrada' }, { status: 400 });
 
-  const dadosRes = await env.ASSETS.fetch(new URL(`/${slug}/dados.json`, request.url));
-  if (!dadosRes.ok) return Response.json({ erro: 'site' }, { status: 404 });
-  const sistema = promptSistema(await dadosRes.json());
+  if (!DADOS[slug]) return Response.json({ erro: 'site' }, { status: 404 });
+  const sistema = promptSistema(DADOS[slug]);
 
   try {
     const resposta = env.GEMINI_API_KEY ? await gemini(env, sistema, mensagens) : await workersAI(env, sistema, mensagens);
@@ -75,7 +75,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
-    if (url.pathname.endsWith('/dados.json') || url.pathname === '/manifesto.json') return new Response('Not found', { status: 404 });
-    return env.ASSETS.fetch(request);
+    const slug = url.pathname.replace(/^\/+|\/+$/g, '');
+    if (slug && !url.pathname.endsWith('/') && PAGINAS[slug]) return Response.redirect(url.origin + '/' + slug + '/', 301);
+    const html = PAGINAS[slug];
+    if (html === undefined) return new Response('Página não encontrada', { status: 404 });
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': slug ? 'noindex' : 'all' } });
   },
 };

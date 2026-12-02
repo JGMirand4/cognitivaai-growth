@@ -19,5 +19,6 @@
   "homepage": "https://github.com/JGMirand4/cognitivaai-growth#readme",
   "devDependencies": {
     "wrangler": "^4.170.0"
-  }
+  },
+  "type": "module"
 }

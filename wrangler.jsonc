@@ -2,8 +2,16 @@
   "name": "cognitivaai-demos",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "account_id": "88b4d10d252c276ff7abf037f8a74432",
   "workers_dev": true,
   "ai": { "binding": "AI" },
-  "vars": { "GEMINI_MODEL": "gemini-2.5-flash" }
+  "kv_namespaces": [{ "binding": "VENDEDOR", "id": "fc27a67a7bf948599f02c2eee8e131ba" }],
+  "vars": {
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "EVOLUTION_URL": "https://whatsappapi.psalagente.shop",
+    "EVOLUTION_INSTANCE": "cognitivaai-joao",
+    "JOAO_NUMERO": "5581984359787"
+  }
+  // Secrets (não ficam aqui): ADMIN_TOKEN, ANTHROPIC_API_KEY, EVOLUTION_API_KEY
 }

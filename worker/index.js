@@ -1,5 +1,6 @@
 // Worker das prévias: serve os sites estáticos (dist/) e o endpoint do assistente IA.
 import { PAGINAS, DADOS } from './sites.js';
+import { webhookEvolution, admin } from './vendedor/index.js';
 // IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
 
 const LIMITE_MSGS = 10;
@@ -72,8 +73,10 @@ async function chat(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === `/webhook/evolution/${env.ADMIN_TOKEN}` && request.method === 'POST') return webhookEvolution(request, env, ctx);
+    if (url.pathname.startsWith('/api/vendedor/')) return admin(request, env, url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
     const slug = url.pathname.replace(/^\/+|\/+$/g, '');
     if (slug && !url.pathname.endsWith('/') && PAGINAS[slug]) return Response.redirect(url.origin + '/' + slug + '/', 301);

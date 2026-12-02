@@ -1,0 +1,198 @@
+// Vendedor IA: recebe webhooks da Evolution API, responde leads do CRM com Claude e avisa o João.
+import Anthropic from '@anthropic-ai/sdk';
+import { MANUAL, SCHEMA } from './manual.js';
+import { LEADS } from '../sites.js';
+
+const MODELO = 'claude-opus-5-5';
+const PAUSA_JOAO_MS = 24 * 3600 * 1000;   // João escreveu manualmente: IA pausa 24h naquela conversa
+const DEBOUNCE_MS = 7000;                  // espera o cliente terminar de digitar várias mensagens
+const MAX_HIST = 40;
+
+// ---------- utilidades ----------
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+
+// Chave do lead: DDD + últimos 8 dígitos (resolve o "9" extra que o WhatsApp às vezes omite)
+export function chaveTelefone(numero) {
+  let d = String(numero || '').replace(/\D/g, '');
+  if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+  return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : '';
+}
+
+const LEADS_POR_CHAVE = Object.fromEntries(Object.values(LEADS).map(l => [chaveTelefone(l.whatsapp), l]));
+
+function textoDaMensagem(m = {}) {
+  if (m.conversation) return m.conversation;
+  if (m.extendedTextMessage?.text) return m.extendedTextMessage.text;
+  if (m.imageMessage) return `[imagem${m.imageMessage.caption ? ': ' + m.imageMessage.caption : ''}]`;
+  if (m.videoMessage) return `[vídeo${m.videoMessage.caption ? ': ' + m.videoMessage.caption : ''}]`;
+  if (m.audioMessage) return '[áudio]';
+  if (m.documentMessage) return `[documento: ${m.documentMessage.fileName || ''}]`;
+  if (m.stickerMessage) return '[figurinha]';
+  if (m.buttonsResponseMessage?.selectedDisplayText) return m.buttonsResponseMessage.selectedDisplayText;
+  if (m.listResponseMessage?.title) return m.listResponseMessage.title;
+  return '';
+}
+
+// Número real do contato (lida com JIDs @lid do WhatsApp)
+function numeroDoEvento(key = {}) {
+  for (const j of [key.remoteJid, key.remoteJidAlt, key.senderPn, key.participantAlt]) {
+    if (j && /@s\.whatsapp\.net$/.test(j)) return j.split('@')[0];
+  }
+  return '';
+}
+
+// ---------- estado (KV) ----------
+async function lerConversa(env, chave) {
+  return (await env.VENDEDOR.get('conv:' + chave, 'json')) || { msgs: [], pausadoAte: 0, iaAtiva: false, encerrada: false };
+}
+const salvarConversa = (env, chave, c) => {
+  c.msgs = c.msgs.slice(-MAX_HIST);
+  return env.VENDEDOR.put('conv:' + chave, JSON.stringify(c));
+};
+async function config(env) {
+  return (await env.VENDEDOR.get('config', 'json')) || { ativo: false };
+}
+
+// ---------- Evolution ----------
+async function evolution(env, caminho, corpo) {
+  const r = await fetch(`${env.EVOLUTION_URL}${caminho}/${env.EVOLUTION_INSTANCE}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: env.EVOLUTION_API_KEY },
+    body: JSON.stringify(corpo),
+  });
+  if (!r.ok) throw new Error(`evolution ${caminho} ${r.status} ${await r.text()}`);
+  return r.json();
+}
+const enviarTexto = (env, destino, texto, atrasoMs = 1500) =>
+  evolution(env, '/message/sendText', { number: destino, text: texto, delay: atrasoMs });
+
+// ---------- cérebro ----------
+function montarContexto(lead, msgs, agora) {
+  const quando = agora.toLocaleString('pt-BR', { timeZone: 'America/Recife', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const nomes = { joao: 'João (CognitivaAI)', ia: 'Você (assistente IA da CognitivaAI)', cliente: 'Cliente' };
+  const transcricao = msgs.map(m => `[${nomes[m.de]}] ${m.texto}`).join('\n');
+  return `Agora: ${quando} (horário de Recife).
+
+Dados do lead:
+- Negócio: ${lead.nome}
+- Segmento: ${lead.nicho}
+- Bairro: ${lead.bairro}, Recife
+- Google: nota ${lead.nota} com ${lead.avaliacoes} avaliações
+- Prévia do site que enviamos: ${lead.previa || 'ainda não enviada'}
+
+Conversa no WhatsApp até agora:
+${transcricao}
+
+Escreva a próxima resposta da CognitivaAI para o cliente.`;
+}
+
+export async function pensar(env, lead, msgs, agora = new Date()) {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  const resp = await client.beta.messages.create({
+    model: MODELO,
+    max_tokens: 4000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    system: [{ type: 'text', text: MANUAL, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: montarContexto(lead, msgs, agora) }],
+    output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
+  });
+  if (resp.stop_reason === 'refusal') {
+    return { mensagens: ['Vou pedir para o João te responder pessoalmente, tá bom? 🙂'], acao: 'passar_para_joao', resumo_para_joao: 'A IA não conseguiu responder esta mensagem.' };
+  }
+  const texto = resp.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const saida = JSON.parse(texto);
+  saida.mensagens = (saida.mensagens || []).map(s => s.trim()).filter(Boolean).slice(0, 3);
+  return saida;
+}
+
+// ---------- fluxo ----------
+async function avisarJoao(env, lead, acao, resumo, numero) {
+  const rotulos = { fechou: '🎉 FECHOU', quer_ligacao: '📞 Quer ligação', passar_para_joao: '🙋 Precisa de você', nao_contatar: '🚫 Pediu para não contatar' };
+  const txt = `🤖 *Vendedor IA* · ${rotulos[acao] || acao}\n*${lead.nome}*\n${resumo || ''}\n\nConversa: https://wa.me/${numero}`;
+  await enviarTexto(env, env.JOAO_NUMERO, txt, 0);
+}
+
+async function responder(env, chave, lead, destino, numero, idMsg) {
+  await dormir(DEBOUNCE_MS);
+  let conv = await lerConversa(env, chave);
+  if (conv.ultimoIdCliente !== idMsg) return; // chegou mensagem mais nova: ela responde
+  const saida = await pensar(env, lead, conv.msgs);
+
+  conv = await lerConversa(env, chave);
+  if (conv.ultimoIdCliente !== idMsg || conv.pausadoAte > Date.now()) return;
+  conv.recentesIA = [...(conv.recentesIA || []), ...saida.mensagens].slice(-10);
+  conv.iaAtiva = true;
+  for (const m of saida.mensagens) conv.msgs.push({ de: 'ia', texto: m, ts: Date.now() });
+  if (saida.acao === 'nao_contatar') conv.encerrada = true;
+  if (saida.acao === 'passar_para_joao') conv.pausadoAte = Date.now() + PAUSA_JOAO_MS;
+  conv.ultimaAcao = saida.acao;
+  await salvarConversa(env, chave, conv);
+
+  for (const m of saida.mensagens) {
+    await enviarTexto(env, destino, m, Math.min(800 + m.length * 15, 4000));
+  }
+  if (saida.acao !== 'nenhuma') await avisarJoao(env, lead, saida.acao, saida.resumo_para_joao, numero);
+}
+
+export async function webhookEvolution(request, env, ctx) {
+  const evento = await request.json().catch(() => null);
+  if (!evento || !/messages[._]upsert/i.test(evento.event || '')) return new Response('ok');
+  const lista = Array.isArray(evento.data) ? evento.data : [evento.data];
+
+  for (const d of lista) {
+    const key = d?.key || {};
+    if (!key.remoteJid || /@g\.us$|status@broadcast|@newsletter/.test(key.remoteJid)) continue;
+    const numero = numeroDoEvento(key);
+    const chave = chaveTelefone(numero);
+    const lead = LEADS_POR_CHAVE[chave];
+    if (!lead) continue; // TRAVA: só conversa com leads do CRM
+    const texto = textoDaMensagem(d.message);
+    if (!texto) continue;
+
+    const conv = await lerConversa(env, chave);
+    if (key.fromMe) {
+      // Mensagem enviada do número do João: foi a IA ou foi ele digitando?
+      const foiIA = (conv.recentesIA || []).includes(texto.trim());
+      if (foiIA) continue;
+      conv.msgs.push({ de: 'joao', texto, ts: Date.now() });
+      if (conv.iaAtiva) conv.pausadoAte = Date.now() + PAUSA_JOAO_MS;
+      await salvarConversa(env, chave, conv);
+      continue;
+    }
+
+    if ((conv.ids || []).includes(key.id)) continue; // webhook repetido
+    conv.ids = [...(conv.ids || []), key.id].slice(-30);
+    conv.msgs.push({ de: 'cliente', texto, ts: Date.now() });
+    conv.ultimoIdCliente = key.id;
+    await salvarConversa(env, chave, conv);
+
+    const cfg = await config(env);
+    if (!cfg.ativo || conv.encerrada || conv.pausadoAte > Date.now() || !env.ANTHROPIC_API_KEY) continue;
+    // Responde dentro da própria requisição (waitUntil tem limite de 30s; aqui o tempo de espera não conta CPU)
+    await responder(env, chave, lead, key.remoteJid, numero, key.id).catch(e => console.error('vendedor', e));
+  }
+  return new Response('ok');
+}
+
+// ---------- administração ----------
+export async function admin(request, env, url) {
+  if (request.headers.get('x-admin-token') !== env.ADMIN_TOKEN) return new Response('não autorizado', { status: 401 });
+  const corpo = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
+  if (url.pathname.endsWith('/config')) {
+    if (typeof corpo.ativo === 'boolean') await env.VENDEDOR.put('config', JSON.stringify({ ativo: corpo.ativo }));
+    return Response.json({ config: await config(env), leads: Object.keys(LEADS).length, temChaveClaude: !!env.ANTHROPIC_API_KEY, temChaveEvolution: !!env.EVOLUTION_API_KEY });
+  }
+  if (url.pathname.endsWith('/simular')) {
+    const lead = LEADS[corpo.lead] || Object.values(LEADS)[0];
+    const saida = await pensar(env, lead, corpo.msgs || []);
+    return Response.json({ lead: lead.nome, ...saida });
+  }
+  if (url.pathname.endsWith('/conversas')) {
+    const lst = await env.VENDEDOR.list({ prefix: 'conv:' });
+    const out = {};
+    for (const k of lst.keys) out[k.name] = await env.VENDEDOR.get(k.name, 'json');
+    return Response.json(out);
+  }
+  return new Response('?', { status: 404 });
+}

@@ -1,10 +1,11 @@
-// Página da Linha Clínicas (/clinicas/), na identidade da CognitivaAI.
+// Página da Linha Clínicas (/clinicas/), na identidade da CognitivaIA.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { zap, ic, FONTES, CSS_BASE, FAVICON, header, footer, REVEAL_JS } from './marca.mjs';
+import { zap, ic, SOCIOS, FONTES, CSS_BASE, FAVICON, header, footer, REVEAL_JS } from './marca.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const CTA = zap('Olá, João! Vi a Linha Clínicas da CognitivaAI e quero uma prévia grátis do site da minha clínica.');
-const CTA_PLANO = p => zap(`Olá, João! Vi a Linha Clínicas da CognitivaAI e tenho interesse no plano ${p}.`);
+const MSG = 'Olá! Vi a Linha Clínicas da CognitivaIA e quero uma prévia grátis do site da minha clínica.';
+const CTA = zap(MSG);
+const CTA_PLANO = p => zap(`Olá! Vi a Linha Clínicas da CognitivaIA e tenho interesse no plano ${p}.`);
 
 const planos = [
   { nome: 'Site', preco: '69', impl: 'R$ 397 de implantação (ou 3x)', top: false, itens: ['Site profissional feito para celular', 'Domínio próprio (.com.br) no seu nome', 'Avaliações do Google, mapa e horários', 'Botão direto para o seu WhatsApp', 'Otimizado para buscas na sua região', 'Hospedagem e pequenas alterações mensais'] },
@@ -25,152 +26,150 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Linha Clínicas · CognitivaAI</title>
-<meta name="description" content="Site profissional e assistente de IA que atende seus pacientes 24h. Prévia grátis: você só paga depois de aprovar. CognitivaAI, Recife.">
-<meta name="theme-color" content="#0e1116">
-<meta property="og:title" content="Linha Clínicas · CognitivaAI">
+<title>Linha Clínicas · CognitivaIA</title>
+<meta name="description" content="Site profissional e assistente de IA que atende seus pacientes 24h. Prévia grátis: você só paga depois de aprovar. CognitivaIA, Recife.">
+<meta name="theme-color" content="#881337">
+<meta property="og:title" content="Linha Clínicas · CognitivaIA">
 <meta property="og:description" content="Seu consultório encontrado no Google e atendendo 24h. Prévia grátis.">
 <meta property="og:locale" content="pt_BR">
 <link rel="icon" href="${FAVICON}">
 ${FONTES}
 <style>${CSS_BASE}
-.hero{padding:80px 0 56px;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;right:-180px;top:-200px;width:720px;height:720px;background:radial-gradient(closest-side,rgba(47,91,255,.12),transparent)}
-.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.hero h1{font-size:clamp(2.5rem,5.2vw,4.1rem);margin:18px 0 20px}
-.hero h1 span{color:var(--azul)}
-.hero p.sub{color:var(--suave);font-size:1.15rem;max-width:44ch}
-.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.garantias{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;color:var(--suave);font-size:.92rem}
-.garantias span{display:inline-flex;align-items:center;gap:7px}.garantias .mini{color:var(--azul);stroke-width:2.4}
+.hero{padding:80px 0 72px;border-bottom:1px solid var(--linha)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:1;letter-spacing:-.03em;margin:28px 0 22px}
+.hero p.sub{color:var(--suave);font-size:1.12rem;max-width:46ch}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.garantias{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:28px;font-size:.9rem;color:var(--suave)}
+.garantias span{display:inline-flex;align-items:center;gap:8px}.garantias .mini{color:var(--vinho);stroke-width:2.2}
 .palco{display:flex;flex-direction:column;align-items:center}
-.celular{width:290px;height:590px;border-radius:44px;background:var(--ink);padding:11px;box-shadow:0 50px 90px -34px rgba(14,17,22,.5);position:relative}
-.celular:before{content:"";position:absolute;top:19px;left:50%;transform:translateX(-50%);width:88px;height:23px;border-radius:99px;background:var(--ink);z-index:2}
-.tela{width:100%;height:100%;border-radius:34px;overflow:hidden;background:#fff;position:relative}
+.celular{width:290px;height:590px;border-radius:42px;background:var(--preto);padding:11px;box-shadow:0 50px 90px -40px rgba(0,0,0,.45);position:relative}
+.celular:before{content:"";position:absolute;top:19px;left:50%;transform:translateX(-50%);width:88px;height:23px;border-radius:99px;background:var(--preto);z-index:2}
+.tela{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff;position:relative}
 .tela iframe{width:390px;height:790px;border:0;transform:scale(.687);transform-origin:0 0;position:absolute;inset:0}
-.dica{color:var(--suave);font-size:.82rem;margin-top:18px}
-.faixa{border-block:1px solid var(--borda);background:#fff}
-.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.faixa .wrap>div{padding:24px 18px;display:flex;gap:12px;align-items:center;border-left:1px solid var(--borda)}
-.faixa .wrap>div:first-child{border-left:0}
-.faixa .ic{color:var(--azul)}
-.faixa b{display:block;font-size:.95rem;color:var(--ink)}.faixa span{font-size:.82rem;color:var(--suave)}
-.dor{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.dor div{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px}
-.dor .mono{display:block;margin-bottom:14px}
-.dor h3{font-size:1.18rem;margin-bottom:8px}.dor p{color:var(--suave);font-size:.95rem}
-.passos{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.1)}
-.passo{padding:30px 26px 6px 0}.passo .mono{color:#8fa8ff;display:block;margin-bottom:14px}
-.passo h3{font-size:1.22rem;margin-bottom:8px}.passo p{color:#a8aeb8;font-size:.95rem}
-.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
-.plano{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;position:relative}
-.plano.top{border:2px solid var(--azul);box-shadow:0 24px 50px -26px rgba(47,91,255,.45)}
-.plano .rec{position:absolute;top:-12px;left:28px;background:var(--azul);color:#fff;font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px}
-.plano h3{font-size:1.25rem}
-.preco{margin:16px 0 2px;color:var(--suave)}.preco b{font:600 2.7rem "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--ink)}
-.impl{color:var(--suave);font-size:.88rem;margin-bottom:22px}
-.plano ul{list-style:none;padding:0;display:grid;gap:10px;margin-bottom:28px;flex:1}
-.plano li{display:flex;gap:10px;font-size:.94rem;color:var(--texto)}.plano li .mini{color:var(--azul);margin-top:4px;stroke-width:2.4}
+.dica{font:500 .66rem "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco);margin-top:20px}
+.faixa{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--linha)}
+.faixa>div{padding:26px 28px;border-left:1px solid var(--linha);display:flex;gap:14px;align-items:center}
+.faixa>div:first-child{border-left:0}
+.faixa .ic{color:var(--vinho)}
+.faixa b{display:block;font:500 1.15rem "Source Serif 4",serif;color:var(--preto)}.faixa span{font-size:.84rem;color:var(--suave)}
+.dores{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.dor .n{font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--fraco);padding-bottom:16px;border-bottom:1px solid var(--linha);display:block}
+.dor h3{font-size:1.7rem;margin:20px 0 10px}.dor p{color:var(--suave)}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--preto)}
+.passos div{padding:28px 28px 0 0}
+.passos .n{font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--vinho)}
+.passos h3{font-size:1.6rem;margin:14px 0 10px}.passos p{color:var(--suave)}
+.planos{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha)}
+.plano{padding:40px 32px;display:flex;flex-direction:column;border-left:1px solid var(--linha);position:relative}
+.plano:first-child{border-left:0}
+.plano.top{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+.plano.top h3{color:#fff}.plano.top .impl,.plano.top li{color:rgba(255,255,255,.85)}.plano.top .preco{color:rgba(255,255,255,.8)}.plano.top .preco b{color:#fff}
+.plano .rec{font:500 .66rem "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#ffd9e3;margin-bottom:10px}
+.plano h3{font-size:1.7rem}
+.preco{margin:20px 0 2px;color:var(--suave)}.preco b{font:500 3.2rem "Source Serif 4",serif;letter-spacing:-.03em;color:var(--preto)}
+.impl{color:var(--suave);font-size:.86rem;margin-bottom:26px}
+.plano ul{list-style:none;padding:0;display:grid;gap:12px;margin-bottom:32px;flex:1}
+.plano li{display:flex;gap:12px;font-size:.94rem}.plano li:before{content:"";width:12px;height:1px;background:var(--vinho);margin-top:12px;flex:none}
+.plano.top li:before{background:#ffd9e3}
 .plano .btn{width:100%}
-.obs{text-align:center;color:var(--suave);font-size:.9rem;margin-top:26px}
-.ia-box{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.ia-box ul{list-style:none;padding:0;margin:22px 0 30px;display:grid;gap:10px}
-.ia-box li{display:flex;gap:10px;color:#dfe3ea}.ia-box li .mini{color:#8fa8ff;margin-top:4px}
-.chat{background:#141922;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.chat .hd{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.chat .hd b{color:#fff;font-weight:500;display:block}.chat .hd small{color:#4ade80;font-size:.74rem}
-.chat span{max-width:84%;padding:10px 13px;border-radius:12px;font-size:.92rem;opacity:0;animation:surge .5s forwards}
-.chat .p{align-self:flex-end;background:var(--azul);color:#fff}.chat .r{align-self:flex-start;background:#1f2530;color:#dfe3ea}
+.obs{color:var(--suave);font-size:.88rem;margin-top:22px}
+.ia{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.ia h2{font-size:clamp(2.1rem,4vw,3.2rem);margin:22px 0 16px}
+.ia p{color:var(--suave)}
+.ia ul{list-style:none;padding:0;margin:24px 0 32px;display:grid;gap:12px}
+.ia li{display:flex;gap:12px}.ia li:before{content:"";width:12px;height:1px;background:var(--vinho);margin-top:12px;flex:none}
+.chat{background:var(--off);border:1px solid var(--linha);padding:24px;display:flex;flex-direction:column;gap:10px;font-size:.93rem}
+.chat small{font:500 .66rem "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco)}
+.chat span{max-width:84%;padding:10px 14px;border-radius:2px;opacity:0;animation:surge .5s forwards}
+.chat .p{align-self:flex-end;background:var(--vinho);color:#fff}.chat .r{align-self:flex-start;background:#fff;border:1px solid var(--linha)}
 .chat span:nth-of-type(1){animation-delay:.2s}.chat span:nth-of-type(2){animation-delay:1.1s}.chat span:nth-of-type(3){animation-delay:2s}.chat span:nth-of-type(4){animation-delay:2.9s}
 @keyframes surge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.chat span{animation:none;opacity:1}}
-.faq{max-width:780px;margin:0 auto}
-details{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:18px 22px;margin-bottom:8px}
-summary{cursor:pointer;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq{border-top:1px solid var(--preto)}
+details{border-bottom:1px solid var(--linha);padding:22px 0}
+summary{cursor:pointer;font:500 1.25rem "Source Serif 4",serif;color:var(--preto);list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--azul);font-size:1.3rem;line-height:1;transition:transform .2s}
+summary:after{content:"+";color:var(--vinho);font:400 1.5rem Manrope,sans-serif;line-height:1;transition:transform .2s}
 details[open] summary:after{transform:rotate(45deg)}
-details p{color:var(--suave);margin-top:10px}
-.final{text-align:center}.final h2{font-size:clamp(2rem,4.2vw,3.2rem);margin:14px auto 16px;max-width:20ch}
-.final p{color:#a8aeb8;margin:0 auto 30px;max-width:48ch}
+details p{color:var(--suave);margin-top:10px;max-width:70ch}
+.cta{display:grid;grid-template-columns:7fr 4fr;gap:56px;align-items:center}
+.cta h2{font-size:clamp(2.4rem,5.4vw,4.2rem);line-height:1;margin-top:22px}
+.cta p{color:rgba(255,255,255,.85);margin-top:20px;max-width:52ch}
+.socios{display:grid;gap:12px;border-left:1px solid rgba(255,255,255,.25);padding-left:40px}
+.socios a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
 @media (max-width:900px){
-  .hero{padding:44px 0 36px}.hero .wrap,.ia-box{grid-template-columns:1fr}
-  .hero .wrap>div:first-child{text-align:center}.hero p.sub{margin:0 auto}.acoes,.garantias{justify-content:center}.acoes .btn{flex:1 1 100%}
+  .hero{padding:48px 0 56px}.hero .wrap,.ia,.cta{grid-template-columns:1fr;gap:40px}
   .celular{width:262px;height:534px}.tela iframe{transform:scale(.618)}
-  .faixa .wrap{grid-template-columns:1fr 1fr;gap:8px;padding-block:14px}.faixa{border:0;background:transparent}
-  .faixa .wrap>div{flex-direction:column;text-align:center;gap:6px;border:1px solid var(--borda)!important;border-radius:12px;background:#fff;padding:16px 10px}
-  .dor,.passos,.planos{grid-template-columns:1fr}.passo{padding:22px 0 4px}
+  .faixa{grid-template-columns:1fr 1fr}.faixa>div{padding:18px;border-left:0;border-top:1px solid var(--linha);flex-direction:column;align-items:flex-start;gap:8px}
+  .dores,.passos,.planos{grid-template-columns:1fr;gap:28px}.planos{gap:0}.plano{border-left:0;border-top:1px solid var(--linha)}
+  .socios{border-left:0;padding-left:0}.acoes .btn{flex:1 1 100%}
 }
 </style>
 </head>
 <body>
-${header(true)}
+${header()}
 <main>
 <section class="hero"><div class="wrap">
-  <div>
-    <span class="mono">CognitivaAI · Linha Clínicas</span>
-    <h1>Seu consultório encontrado no Google e <span>atendendo 24h</span>.</h1>
+  <div class="rev">
+    <span class="eyebrow">CognitivaIA · Linha Clínicas</span>
+    <h1>Seu consultório encontrado no Google e <em>atendendo 24h</em>.</h1>
     <p class="sub">Site profissional e uma assistente de IA que responde seus pacientes na hora, até de madrugada, e encaminha todo mundo para agendar no seu WhatsApp.</p>
     <div class="acoes">
       <a class="btn" href="${CTA}" target="_blank" rel="noopener">Quero uma prévia grátis ${ic('seta', 'mini')}</a>
-      <a class="btn contorno esc" href="/exemplo/" target="_blank" rel="noopener">Ver site de exemplo</a>
+      <a class="btn contorno" href="/exemplo/" target="_blank" rel="noopener">Ver site de exemplo</a>
     </div>
     <div class="garantias"><span>${ic('check', 'mini')} Prévia grátis</span><span>${ic('check', 'mini')} Só paga depois de aprovar</span><span>${ic('check', 'mini')} Sem fidelidade</span></div>
   </div>
-  <div class="palco">
+  <div class="palco rev">
     <div class="celular"><div class="tela"><iframe src="/exemplo/" title="Site de exemplo" loading="lazy"></iframe></div></div>
-    <p class="dica">Site de exemplo funcionando · toque e teste o chat</p>
+    <p class="dica">Site de exemplo · toque e teste o chat</p>
   </div>
 </div></section>
-<div class="faixa"><div class="wrap">
+<div class="wrap faixa">
   <div>${ic('relogio')}<div><b>Pronto em 3 dias</b><span>depois do material</span></div></div>
   <div>${ic('agente')}<div><b>IA 24 horas</b><span>responde na hora</span></div></div>
   <div>${ic('pin')}<div><b>Empresa de Recife</b><span>atendimento local</span></div></div>
   <div>${ic('escudo')}<div><b>Domínio seu</b><span>no seu CPF ou CNPJ</span></div></div>
-</div></div>
+</div>
 
 <section><div class="wrap">
-  <div class="tit rev"><span class="mono">O problema</span><h2>Bons profissionais perdem pacientes todos os dias</h2><p>Não por falta de qualidade, mas porque não aparecem ou não respondem a tempo.</p></div>
-  <div class="dor">
-    <div class="rev"><span class="mono">01</span><h3>Não aparecem no Google</h3><p>Quem procura "dentista perto de mim" encontra quem tem site. Só Instagram não basta.</p></div>
-    <div class="rev"><span class="mono">02</span><h3>Demoram a responder</h3><p>À noite e no fim de semana as mensagens acumulam, e o paciente marca com quem respondeu primeiro.</p></div>
-    <div class="rev"><span class="mono">03</span><h3>Passam pouca confiança</h3><p>Sem site, horários e avaliações à mostra, fica difícil para quem não conhece escolher você.</p></div>
+  <div class="tit rev"><div><span class="eyebrow">O problema</span><h2>Bons profissionais perdem pacientes <em>todos os dias</em>.</h2></div><p>Não por falta de qualidade, mas porque não aparecem ou não respondem a tempo.</p></div>
+  <div class="dores">
+    <div class="dor rev"><span class="n">01</span><h3>Não aparecem no Google</h3><p>Quem procura "dentista perto de mim" encontra quem tem site. Só Instagram não basta.</p></div>
+    <div class="dor rev"><span class="n">02</span><h3>Demoram a responder</h3><p>À noite e no fim de semana as mensagens acumulam, e o paciente marca com quem respondeu primeiro.</p></div>
+    <div class="dor rev"><span class="n">03</span><h3>Passam pouca confiança</h3><p>Sem site, horários e avaliações à mostra, fica difícil para quem não conhece escolher você.</p></div>
   </div>
 </div></section>
 
-<section class="escuro grade"><div class="wrap">
-  <div class="tit rev"><span class="mono" style="color:#8fa8ff">Como funciona</span><h2>Você vê o site pronto antes de pagar</h2><p>Sem risco, sem contrato longo e sem complicação técnica. Tudo pelo WhatsApp.</p></div>
+<section style="padding-top:0"><div class="wrap">
+  <div class="tit rev"><div><span class="eyebrow">Como funciona</span><h2>Você vê o site pronto antes de pagar.</h2></div><p>Sem risco, sem contrato longo e sem complicação técnica. Tudo pelo WhatsApp.</p></div>
   <div class="passos">
-    <div class="passo rev"><span class="mono">01</span><h3>Montamos uma prévia</h3><p>Com o nome, endereço, horários e avaliações da sua clínica. Sem custo.</p></div>
-    <div class="passo rev"><span class="mono">02</span><h3>Você envia o material</h3><p>Logo, fotos e serviços pelo WhatsApp. Em até 3 dias úteis está pronto.</p></div>
-    <div class="passo rev"><span class="mono">03</span><h3>Aprovou, fica no ar</h3><p>No seu domínio e no seu nome. Você só paga depois de aprovar.</p></div>
+    <div class="rev"><span class="n">01</span><h3>Montamos uma prévia</h3><p>Com o nome, endereço, horários e avaliações da sua clínica. Sem custo.</p></div>
+    <div class="rev"><span class="n">02</span><h3>Você envia o material</h3><p>Logo, fotos e serviços pelo WhatsApp. Em até 3 dias úteis está pronto.</p></div>
+    <div class="rev"><span class="n">03</span><h3>Aprovou, fica no ar</h3><p>No seu domínio e no seu nome. Você só paga depois de aprovar.</p></div>
   </div>
 </div></section>
 
-<section id="planos"><div class="wrap">
-  <div class="tit centro rev"><span class="mono">Planos</span><h2>Comece pelo site e adicione a IA quando quiser</h2><p>Condições de lançamento para as primeiras clínicas.</p></div>
-  <div class="planos">${planos.map(p => `<div class="plano rev ${p.top ? 'top' : ''}">${p.top ? '<span class="rec">Recomendado</span>' : ''}
+<section id="planos" style="padding-top:0"><div class="wrap">
+  <div class="tit rev"><div><span class="eyebrow">Planos</span><h2>Comece pelo site. Adicione a IA quando quiser.</h2></div><p>Condições de lançamento para as primeiras clínicas.</p></div>
+  <div class="planos rev">${planos.map(p => `<div class="plano ${p.top ? 'top' : ''}">${p.top ? '<span class="rec">Recomendado</span>' : ''}
     <h3>${p.nome}</h3><p class="preco">${p.nome === 'Agendamento' ? '+ ' : ''}<b>R$ ${p.preco}</b>/mês</p><p class="impl">${p.impl}</p>
-    <ul>${p.itens.map(i => `<li>${ic('check', 'mini')}${i}</li>`).join('')}</ul>
-    <a class="btn ${p.top ? '' : 'contorno esc'}" href="${CTA_PLANO(p.nome)}" target="_blank" rel="noopener">Quero este plano</a></div>`).join('')}</div>
+    <ul>${p.itens.map(i => `<li>${i}</li>`).join('')}</ul>
+    <a class="btn ${p.top ? 'branco' : 'contorno'}" href="${CTA_PLANO(p.nome)}" target="_blank" rel="noopener">Quero este plano</a></div>`).join('')}</div>
   <p class="obs">Domínio (cerca de R$ 40 por ano) registrado no seu nome. Sem fidelidade.</p>
 </div></section>
 
-<section class="escuro grade"><div class="wrap ia-box">
+<section style="background:var(--off);border-block:1px solid var(--linha)"><div class="wrap ia">
   <div class="rev">
-    <span class="mono" style="color:#8fa8ff">Assistente de IA</span>
-    <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);margin:14px 0 14px">Paciente que espera resposta vai para o concorrente</h2>
+    <span class="eyebrow">Assistente de IA</span>
+    <h2>Paciente que espera resposta vai para o <em>concorrente</em>.</h2>
     <p>A assistente conhece a sua clínica e responde em segundos, a qualquer hora.</p>
-    <ul>
-      <li>${ic('check', 'mini')}Horários, endereço, serviços e como agendar</li>
-      <li>${ic('check', 'mini')}No site e no seu WhatsApp</li>
-      <li>${ic('check', 'mini')}Nunca inventa preço nem dá diagnóstico</li>
-      <li>${ic('check', 'mini')}Chama a sua equipe quando precisa de um humano</li>
-    </ul>
+    <ul><li>Horários, endereço, serviços e como agendar</li><li>No site e no seu WhatsApp</li><li>Nunca inventa preço nem dá diagnóstico</li><li>Chama a sua equipe quando precisa de um humano</li></ul>
     <a class="btn" href="/exemplo/" target="_blank" rel="noopener">Testar a assistente</a>
   </div>
   <div class="chat rev" aria-hidden="true">
-    <div class="hd">${ic('agente')}<div><b>Assistente da clínica</b><small>● online</small></div></div>
+    <small>Assistente da clínica · 23:41</small>
     <span class="p">Oi, vocês atendem sábado?</span>
     <span class="r">Atendemos sim, sábado das 8h às 12h. Quer que eu te ajude a marcar um horário?</span>
     <span class="p">Quero, de manhã</span>
@@ -179,15 +178,18 @@ ${header(true)}
 </div></section>
 
 <section><div class="wrap">
-  <div class="tit centro rev"><span class="mono">Dúvidas</span><h2>Perguntas frequentes</h2></div>
-  <div class="faq">${faq.map(([q, a]) => `<details class="rev"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+  <div class="tit rev"><div><span class="eyebrow">Dúvidas</span><h2>Perguntas frequentes.</h2></div></div>
+  <div class="faq rev">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
 </div></section>
 
-<section class="escuro grade final"><div class="wrap rev">
-  <span class="mono" style="color:#8fa8ff">Prévia grátis</span>
-  <h2>Quer ver como ficaria o site da sua clínica?</h2>
-  <p>Mande o nome da clínica e a gente prepara uma prévia sem custo.</p>
-  <a class="btn" href="${CTA}" target="_blank" rel="noopener">Pedir minha prévia ${ic('seta', 'mini')}</a>
+<section class="vinho-sec"><div class="wrap cta">
+  <div class="rev">
+    <span class="eyebrow">Prévia grátis</span>
+    <h2>Quer ver como ficaria o site da sua <em>clínica</em>?</h2>
+    <p>Mande o nome da clínica e a gente prepara uma prévia sem custo.</p>
+    <div class="acoes"><a class="btn branco" href="${CTA}" target="_blank" rel="noopener">Pedir minha prévia ${ic('seta', 'mini')}</a></div>
+  </div>
+  <div class="socios rev">${SOCIOS.map(s => `<a href="${zap(MSG, s.zap)}" target="_blank" rel="noopener">${ic('zap')} WhatsApp ${s.fone}</a>`).join('')}</div>
 </div></section>
 </main>
 ${footer()}

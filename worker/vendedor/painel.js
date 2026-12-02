@@ -153,7 +153,7 @@ export async function painel(request, env, url) {
   const atualizado = new Date().toLocaleTimeString('pt-BR', { ...tz, hour: '2-digit', minute: '2-digit' });
 
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#14112b"><title>Painel · CognitivaAI</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#14112b"><title>Painel · CognitivaIA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
@@ -266,7 +266,7 @@ footer{text-align:center;color:var(--suave);font-size:.78rem;padding:30px 0 40px
 </style></head><body>
 <div class="topo-app"><div class="wrap">
   <div class="barra">
-    <div class="marca"><i>${ic('brilho')}</i><div><b>CognitivaAI</b><small>Painel de vendas · atualizado às ${atualizado}</small></div></div>
+    <div class="marca"><i>${ic('brilho')}</i><div><b>CognitivaIA</b><small>Painel de vendas · atualizado às ${atualizado}</small></div></div>
     <a class="ghost" href="?t=${t}">${ic('atualizar', 'mini')} Atualizar</a>
   </div>
   <div class="estado">
@@ -315,7 +315,7 @@ ${encerrados.length ? encerrados.map(cartaoLead).join('') : '<div class="vazio">
 <div class="fila">${f.fila.slice(0, 12).map(z => `<span>${esc(LEADS[z]?.curto || z)}</span>`).join('')}${f.fila.length > 12 ? `<span>+${f.fila.length - 12}</span>` : ''}</div>
 </section>
 </main>
-<footer>CognitivaAI · este link é privado, não compartilhe</footer>
+<footer>CognitivaIA · este link é privado, não compartilhe</footer>
 </body></html>`;
   // Marca este aparelho como interno: as visitas do João às prévias não contam nem geram aviso
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',

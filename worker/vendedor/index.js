@@ -78,7 +78,7 @@ const enviarTexto = (env, destino, texto, atrasoMs = 1500) =>
 // ---------- cérebro ----------
 function montarContexto(lead, msgs, agora, cliente) {
   const quando = agora.toLocaleString('pt-BR', { timeZone: 'America/Recife', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const nomes = { joao: 'João (CognitivaAI)', ia: 'Você (assistente IA da CognitivaAI)', cliente: 'Cliente' };
+  const nomes = { joao: 'João (CognitivaIA)', ia: 'Você (assistente IA da CognitivaIA)', cliente: 'Cliente' };
   const transcricao = msgs.map(m => ehAutomatica(m) ? `[Resposta automática do WhatsApp da clínica] ${m.texto}` : `[${nomes[m.de]}] ${m.texto}`).join('\n');
   return `Agora: ${quando} (horário de Recife).
 
@@ -96,7 +96,7 @@ ${contextoCliente(cliente)}
 Conversa no WhatsApp até agora:
 ${transcricao}
 
-Escreva a próxima resposta da CognitivaAI para o cliente.`;
+Escreva a próxima resposta da CognitivaIA para o cliente.`;
 }
 
 export async function pensar(env, lead, msgs, agora = new Date(), cliente = null) {

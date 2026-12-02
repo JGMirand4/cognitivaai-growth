@@ -14,6 +14,11 @@ const hojeRecife = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Ame
 // ---------- utilidades ----------
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
+// Respostas automáticas do WhatsApp Business das clínicas ("agradece seu contato, responderemos em breve")
+const AUTO = /(agradece|obrigad[oa]).{0,25}contato|responderemos|retornaremos|retornamos|em breve (te )?(responder|retorn)|assim que poss[ií]vel|mensagem autom[aá]tica|resposta autom[aá]tica|no momento n[aã]o (estamos|podemos|conseguimos)|hor[aá]rio de (atendimento|funcionamento)|fora do (nosso )?hor[aá]rio|como (podemos|posso) (te |lhe )?ajudar|seja bem[- ]vind[oa]/i;
+export const ehAutomatica = m => m.de === 'cliente' && (m.auto || AUTO.test(m.texto || ''));
+const respondeuDeVerdade = conv => conv.msgs.some(m => m.de === 'cliente' && !ehAutomatica(m));
+
 // Chave do lead: DDD + últimos 8 dígitos (resolve o "9" extra que o WhatsApp às vezes omite)
 export function chaveTelefone(numero) {
   let d = String(numero || '').replace(/\D/g, '');
@@ -73,7 +78,7 @@ const enviarTexto = (env, destino, texto, atrasoMs = 1500) =>
 function montarContexto(lead, msgs, agora) {
   const quando = agora.toLocaleString('pt-BR', { timeZone: 'America/Recife', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const nomes = { joao: 'João (CognitivaAI)', ia: 'Você (assistente IA da CognitivaAI)', cliente: 'Cliente' };
-  const transcricao = msgs.map(m => `[${nomes[m.de]}] ${m.texto}`).join('\n');
+  const transcricao = msgs.map(m => ehAutomatica(m) ? `[Resposta automática do WhatsApp da clínica] ${m.texto}` : `[${nomes[m.de]}] ${m.texto}`).join('\n');
   return `Agora: ${quando} (horário de Recife).
 
 Dados do lead:
@@ -83,6 +88,7 @@ Dados do lead:
 - Google: nota ${lead.nota} com ${lead.avaliacoes} avaliações
 - Prévia do site que enviamos: ${lead.previa || 'ainda não enviada'}
 - Observações: ${lead.obs || '-'}
+- Abriu a prévia? ${lead.visitas ? `sim, ${lead.visitas} vez(es)` : 'ainda não (ou não sabemos)'}. Não diga ao cliente que você sabe disso.
 
 Conversa no WhatsApp até agora:
 ${transcricao}
@@ -91,6 +97,8 @@ Escreva a próxima resposta da CognitivaAI para o cliente.`;
 }
 
 export async function pensar(env, lead, msgs, agora = new Date()) {
+  const vis = lead.slug ? await env.VENDEDOR.get('visitas:' + lead.slug, 'json') : null;
+  lead = { ...lead, visitas: vis?.total || 0 };
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const resp = await client.beta.messages.create({
     model: MODELO,
@@ -182,9 +190,11 @@ export async function webhookEvolution(request, env, ctx) {
 
     if ((conv.ids || []).includes(key.id)) continue; // webhook repetido
     conv.ids = [...(conv.ids || []), key.id].slice(-30);
-    conv.msgs.push({ de: 'cliente', texto, ts: Date.now() });
+    const auto = !respondeuDeVerdade(conv) && AUTO.test(texto);
+    conv.msgs.push({ de: 'cliente', texto, ts: Date.now(), ...(auto ? { auto: true } : {}) });
     conv.ultimoIdCliente = key.id;
     await salvarConversa(env, chave, conv);
+    if (auto) continue; // resposta automática da clínica: espera uma pessoa de verdade
 
     const cfg = await config(env);
     if (!cfg.ativo || conv.encerrada || conv.pausadoAte > Date.now() || !env.ANTHROPIC_API_KEY) continue;
@@ -199,7 +209,10 @@ export async function admin(request, env, url) {
   if (request.headers.get('x-admin-token') !== env.ADMIN_TOKEN) return new Response('não autorizado', { status: 401 });
   const corpo = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
   if (url.pathname.endsWith('/config')) {
-    if (typeof corpo.ativo === 'boolean') await env.VENDEDOR.put('config', JSON.stringify({ ativo: corpo.ativo }));
+    const atual = await config(env);
+    if (typeof corpo.ativo === 'boolean') atual.ativo = corpo.ativo;
+    if (corpo.envioAPartirDe) atual.envioAPartirDe = Date.parse(corpo.envioAPartirDe);
+    if (typeof corpo.ativo === 'boolean' || corpo.envioAPartirDe) await env.VENDEDOR.put('config', JSON.stringify(atual));
     let whatsapp = 'sem chave';
     if (env.EVOLUTION_API_KEY) {
       const r = await fetch(`${env.EVOLUTION_URL}/instance/connectionState/${env.EVOLUTION_INSTANCE}`, { headers: { apikey: env.EVOLUTION_API_KEY } });
@@ -281,7 +294,11 @@ function horarioComercial(agora = new Date()) {
 }
 
 export async function cicloFunil(env) {
-  if (!(await config(env)).ativo || !horarioComercial()) return { pulou: 'fora do horário ou desligado' };
+  // Trava fixa no código publicado (não depende do KV, que pode demorar a refletir mudanças)
+  if (env.ENVIOS_A_PARTIR_DE && Date.now() < Date.parse(env.ENVIOS_A_PARTIR_DE)) return { pulou: 'envios só a partir de ' + env.ENVIOS_A_PARTIR_DE };
+  const cfg = await config(env);
+  if (!cfg.ativo || !horarioComercial()) return { pulou: 'fora do horário ou desligado' };
+  if (cfg.envioAPartirDe && Date.now() < cfg.envioAPartirDe) return { pulou: 'envios agendados para ' + new Date(cfg.envioAPartirDe).toISOString() };
   const f = await lerFunil(env);
   const agora = Date.now();
   let emAndamento = 0;
@@ -290,7 +307,8 @@ export async function cicloFunil(env) {
     if (a.status === 'encerrado') continue;
     const conv = await lerConversa(env, chaveTelefone(zap));
     if (conv.encerrada || ['fechou', 'nao_contatar'].includes(conv.ultimaAcao)) { a.status = 'encerrado'; a.motivo = conv.ultimaAcao || 'encerrada'; continue; }
-    const ultimaCliente = conv.msgs.filter(m => m.de === 'cliente').at(-1);
+    const ultimaCliente = conv.msgs.filter(m => m.de === 'cliente' && !ehAutomatica(m)).at(-1);
+    if (!ultimaCliente && a.status === 'conversando') a.status = 'aguardando';
     if (ultimaCliente) {
       a.status = 'conversando';
       // conversa parada há 10 dias depois que o cliente falou: libera a vaga
@@ -303,7 +321,7 @@ export async function cicloFunil(env) {
   // completa as vagas com a próxima clínica da fila
   while (emAndamento < f.meta && f.fila.length) {
     const zap = f.fila.shift();
-    if (!LEADS[zap]?.d0 || f.ativos[zap]) continue;
+    if (!LEADS[zap]?.previa || f.ativos[zap]) continue;
     f.ativos[zap] = { status: 'aguardando', etapa: 'D0', proximoEm: agora, entrouEm: agora };
     emAndamento++;
   }
@@ -315,6 +333,7 @@ export async function cicloFunil(env) {
     const [zap, a] = vez;
     const l = { ...LEADS[zap], artigo: artigoDe(LEADS[zap].nome) };
     const baloes = a.etapa === 'D0' ? aberturaD0(zap, l) : RETORNOS[a.etapa](l);
+    if (a.etapa === 'D0') a.variante = variante(zap, 3);
     const chave = chaveTelefone(zap);
     const conv = await lerConversa(env, chave);
     conv.recentesIA = [...(conv.recentesIA || []), ...baloes.map(b => b.trim())].slice(-10);
@@ -335,10 +354,38 @@ export async function adminFunil(request, env) {
   if (request.method === 'POST') {
     const c = await request.json().catch(() => ({}));
     if (typeof c.meta === 'number') f.meta = c.meta;
-    if (Array.isArray(c.fila)) f.fila = c.fila.filter(z => LEADS[z]?.d0 && !f.ativos[z]);
+    if (Array.isArray(c.fila)) f.fila = c.fila.filter(z => LEADS[z]?.previa && !f.ativos[z]);
     if (c.rodarAgora) { await salvarFunil(env, f); return Response.json(await cicloFunil(env)); }
     await salvarFunil(env, f);
   }
-  const resumo = Object.fromEntries(Object.entries(f.ativos).map(([z, a]) => [LEADS[z]?.nome || z, a]));
-  return Response.json({ meta: f.meta, fila: f.fila.map(z => LEADS[z]?.nome || z), ativos: resumo });
+  const resumo = {}, porVariante = {};
+  for (const [z, a] of Object.entries(f.ativos)) {
+    const conv = await lerConversa(env, chaveTelefone(z));
+    const respondeu = respondeuDeVerdade(conv);
+    const visitas = (await env.VENDEDOR.get('visitas:' + LEADS[z]?.slug, 'json'))?.total || 0;
+    resumo[LEADS[z]?.nome || z] = { ...a, respondeu, visitas, ultimaAcao: conv.ultimaAcao || null };
+    if (a.variante !== undefined && a.D0) {
+      const v = (porVariante['v' + a.variante] ||= { enviadas: 0, abriram: 0, responderam: 0 });
+      v.enviadas++; if (visitas) v.abriram++; if (respondeu) v.responderam++;
+    }
+  }
+  return Response.json({ meta: f.meta, fila: f.fila.map(z => LEADS[z]?.nome || z), ativos: resumo, testeAB: porVariante });
+}
+
+// ---------- visitas às prévias ----------
+const ROBOS = /bot|crawl|spider|preview|WhatsApp|facebookexternalhit|Slack|Telegram|Discord|HeadlessChrome|Playwright|curl|python|node-fetch/i;
+export async function registrarVisita(env, slug, request) {
+  const ua = request.headers.get('user-agent') || '';
+  if (!slug || ROBOS.test(ua)) return;
+  const k = 'visitas:' + slug;
+  const v = (await env.VENDEDOR.get(k, 'json')) || { total: 0 };
+  v.total++; v.ultima = Date.now(); v.primeira ||= v.ultima;
+  await env.VENDEDOR.put(k, JSON.stringify(v));
+  if (v.total !== 1) return;
+  // primeira visita de uma clínica que está no funil: avisa o João
+  const lead = Object.values(LEADS).find(l => l.slug === slug);
+  const f = await lerFunil(env);
+  if (lead && f.ativos[lead.whatsapp]?.D0 && env.EVOLUTION_API_KEY) {
+    await enviarTexto(env, env.JOAO_NUMERO, `👀 *${lead.curto || lead.nome}* acabou de abrir a prévia do site.`, 0);
+  }
 }

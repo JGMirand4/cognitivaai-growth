@@ -12,7 +12,8 @@
     "GEMINI_MODEL": "gemini-2.5-flash",
     "EVOLUTION_URL": "https://whatsappapi.psalagente.shop",
     "EVOLUTION_INSTANCE": "cognitivaai-joao",
-    "JOAO_NUMERO": "5581984359787"
+    "JOAO_NUMERO": "5581984359787",
+    "ENVIOS_A_PARTIR_DE": "2026-12-03T11:30:00Z"
   }
   // Secrets (não ficam aqui): ADMIN_TOKEN, ANTHROPIC_API_KEY, EVOLUTION_API_KEY
 }

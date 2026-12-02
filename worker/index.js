@@ -1,6 +1,6 @@
 // Worker das prévias: serve os sites estáticos (dist/) e o endpoint do assistente IA.
 import { PAGINAS, DADOS } from './sites.js';
-import { webhookEvolution, admin } from './vendedor/index.js';
+import { webhookEvolution, admin, adminFunil, cicloFunil } from './vendedor/index.js';
 // IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
 
 const LIMITE_MSGS = 10;
@@ -73,9 +73,13 @@ async function chat(request, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cicloFunil(env).then(r => console.log('funil', JSON.stringify(r))).catch(e => console.error('funil', e)));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === `/webhook/evolution/${env.ADMIN_TOKEN}` && request.method === 'POST') return webhookEvolution(request, env, ctx);
+    if (url.pathname === '/api/vendedor/funil') return adminFunil(request, env);
     if (url.pathname.startsWith('/api/vendedor/')) return admin(request, env, url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
     const slug = url.pathname.replace(/^\/+|\/+$/g, '');

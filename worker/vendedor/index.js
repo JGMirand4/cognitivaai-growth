@@ -82,6 +82,7 @@ Dados do lead:
 - Bairro: ${lead.bairro}, Recife
 - Google: nota ${lead.nota} com ${lead.avaliacoes} avaliações
 - Prévia do site que enviamos: ${lead.previa || 'ainda não enviada'}
+- Observações: ${lead.obs || '-'}
 
 Conversa no WhatsApp até agora:
 ${transcricao}
@@ -162,7 +163,9 @@ export async function webhookEvolution(request, env, ctx) {
     const numero = numeroDoEvento(key);
     const chave = chaveTelefone(numero);
     const lead = LEADS_POR_CHAVE[chave];
-    if (!lead) continue; // TRAVA: só conversa com leads do CRM
+    if (!lead) continue; // TRAVA 1: só conversa com leads do CRM
+    const funil = await lerFunil(env);
+    if (!funil.ativos[lead.whatsapp]) continue; // TRAVA 2: só com clínicas que já entraram no funil
     const texto = textoDaMensagem(d.message);
     if (!texto) continue;
 
@@ -216,4 +219,91 @@ export async function admin(request, env, url) {
     return Response.json(out);
   }
   return new Response('?', { status: 404 });
+}
+
+// ---------- funil automático (cron) ----------
+// Mantém N clínicas ativas: envia a abertura (D0) e os retornos (D2, D5, D10) em horário comercial,
+// e puxa a próxima da fila quando uma conversa termina (fechou, recusou ou não respondeu).
+const DIA = 86400000;
+const ETAPAS = { D0: ['D2', 2], D2: ['D5', 3], D5: ['D10', 5], D10: ['fim', 4] };
+const RETORNOS = {
+  D2: l => `Oi! Passando só pra saber se conseguiu ver a prévia do site ${l.artigo} ${l.nome} 🙂\n${l.previa}`,
+  D5: l => `Uma curiosidade: a assistente de IA da prévia responde na hora perguntas como "vocês abrem sábado?", até de madrugada. Muita gente agenda com quem responde primeiro. Quer que eu coloque o site ${l.artigo === 'o' ? 'do' : 'da'} ${l.nome} no ar?`,
+  D10: l => `Última mensagem por aqui, prometo 🙂 Vou deixar a prévia no ar por mais alguns dias. Se quiser manter o site, é só me responder. Sucesso pra vocês!`,
+};
+const artigoDe = nome => /^(spa|studio|est[uú]dio|espa[cç]o|n[uú]cleo|centro|consult[oó]rio|buddha|dr\.?\s|instituto|sal[aã]o|ateli[eê])/i.test(nome) ? 'o' : 'a';
+
+export async function lerFunil(env) {
+  return (await env.VENDEDOR.get('funil', 'json')) || { meta: 0, fila: [], ativos: {} };
+}
+const salvarFunil = (env, f) => env.VENDEDOR.put('funil', JSON.stringify(f));
+
+function horarioComercial(agora = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false })
+    .formatToParts(agora).map(x => [x.type, x.value]));
+  const min = Number(p.hour) * 60 + Number(p.minute);
+  return p.weekday !== 'Sun' && min >= 8 * 60 + 30 && min <= 17 * 60 + 30;
+}
+
+export async function cicloFunil(env) {
+  if (!(await config(env)).ativo || !horarioComercial()) return { pulou: 'fora do horário ou desligado' };
+  const f = await lerFunil(env);
+  const agora = Date.now();
+  let emAndamento = 0;
+
+  for (const [zap, a] of Object.entries(f.ativos)) {
+    if (a.status === 'encerrado') continue;
+    const conv = await lerConversa(env, chaveTelefone(zap));
+    if (conv.encerrada || ['fechou', 'nao_contatar'].includes(conv.ultimaAcao)) { a.status = 'encerrado'; a.motivo = conv.ultimaAcao || 'encerrada'; continue; }
+    const ultimaCliente = conv.msgs.filter(m => m.de === 'cliente').at(-1);
+    if (ultimaCliente) {
+      a.status = 'conversando';
+      // conversa parada há 10 dias depois que o cliente falou: libera a vaga
+      const ultima = conv.msgs.at(-1);
+      if (agora - ultima.ts > 10 * DIA) { a.status = 'encerrado'; a.motivo = 'parou de responder'; continue; }
+    } else if (a.etapa === 'fim') { a.status = 'encerrado'; a.motivo = 'não respondeu'; continue; }
+    emAndamento++;
+  }
+
+  // completa as vagas com a próxima clínica da fila
+  while (emAndamento < f.meta && f.fila.length) {
+    const zap = f.fila.shift();
+    if (!LEADS[zap]?.d0 || f.ativos[zap]) continue;
+    f.ativos[zap] = { status: 'aguardando', etapa: 'D0', proximoEm: agora, entrouEm: agora };
+    emAndamento++;
+  }
+
+  // envia no máximo 1 mensagem por ciclo (espalha os envios, parece humano)
+  const vez = Object.entries(f.ativos).find(([, a]) => a.status === 'aguardando' && a.etapa !== 'fim' && a.proximoEm <= agora);
+  let enviado = null;
+  if (vez) {
+    const [zap, a] = vez;
+    const l = { ...LEADS[zap], artigo: artigoDe(LEADS[zap].nome) };
+    const texto = a.etapa === 'D0' ? l.d0 : RETORNOS[a.etapa](l);
+    const chave = chaveTelefone(zap);
+    const conv = await lerConversa(env, chave);
+    conv.recentesIA = [...(conv.recentesIA || []), texto.trim()].slice(-10);
+    conv.msgs.push({ de: 'joao', texto, ts: agora });
+    await salvarConversa(env, chave, conv);
+    await enviarTexto(env, zap, texto, 2500);
+    enviado = `${l.nome} · ${a.etapa}`;
+    const [prox, dias] = ETAPAS[a.etapa];
+    a[a.etapa] = agora; a.etapa = prox; a.proximoEm = agora + dias * DIA;
+  }
+  await salvarFunil(env, f);
+  return { enviado, emAndamento, fila: f.fila.length };
+}
+
+export async function adminFunil(request, env) {
+  if (request.headers.get('x-admin-token') !== env.ADMIN_TOKEN) return new Response('não autorizado', { status: 401 });
+  const f = await lerFunil(env);
+  if (request.method === 'POST') {
+    const c = await request.json().catch(() => ({}));
+    if (typeof c.meta === 'number') f.meta = c.meta;
+    if (Array.isArray(c.fila)) f.fila = c.fila.filter(z => LEADS[z]?.d0 && !f.ativos[z]);
+    if (c.rodarAgora) { await salvarFunil(env, f); return Response.json(await cicloFunil(env)); }
+    await salvarFunil(env, f);
+  }
+  const resumo = Object.fromEntries(Object.entries(f.ativos).map(([z, a]) => [LEADS[z]?.nome || z, a]));
+  return Response.json({ meta: f.meta, fila: f.fila.map(z => LEADS[z]?.nome || z), ativos: resumo });
 }

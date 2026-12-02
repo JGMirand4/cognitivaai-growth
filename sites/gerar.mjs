@@ -35,8 +35,10 @@ async function reviews(id) {
   }));
 }
 
+// Correções de nomes mal escritos no Google
+const NOMES = { 'Ps estetica': 'PS Estética' };
 const sel = qualificados
-  .map(l => ({ ...l, nicho: nichoDe(l) }))
+  .map(l => ({ ...l, nome: NOMES[l.nome] || l.nome, nicho: nichoDe(l) }))
   .filter(l => l.celular && l.score >= +minScore && l.nicho !== 'Outro')
   .slice(0, +qtd);
 

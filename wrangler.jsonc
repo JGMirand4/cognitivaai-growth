@@ -6,6 +6,7 @@
   "account_id": "88b4d10d252c276ff7abf037f8a74432",
   "workers_dev": true,
   "ai": { "binding": "AI" },
+  "triggers": { "crons": ["*/10 * * * *"] },
   "kv_namespaces": [{ "binding": "VENDEDOR", "id": "fc27a67a7bf948599f02c2eee8e131ba" }],
   "vars": {
     "GEMINI_MODEL": "gemini-2.5-flash",

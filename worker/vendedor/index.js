@@ -226,10 +226,45 @@ export async function admin(request, env, url) {
 // e puxa a próxima da fila quando uma conversa termina (fechou, recusou ou não respondeu).
 const DIA = 86400000;
 const ETAPAS = { D0: ['D2', 2], D2: ['D5', 3], D5: ['D10', 5], D10: ['fim', 4] };
+// Mensagens do funil: curtas, em balões, do jeito que uma pessoa digita no WhatsApp.
+// Variam por clínica (para não ficarem todas iguais) e usam bom dia/boa tarde conforme a hora.
+function saudacao() {
+  const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Recife', hour: 'numeric', hour12: false }).format(new Date()));
+  return h < 12 ? 'Bom dia' : 'Boa tarde';
+}
+const variante = (zap, n) => [...zap].reduce((a, c) => a + c.charCodeAt(0), 0) % n;
+const notaBr = n => Number(n).toFixed(1).replace('.', ',');
+export function aberturaD0(zap, l) {
+  const nome = l.curto || l.nome;
+  // "Dr. Mário Fonseca Odontologia" -> "a clínica do Dr. Mário Fonseca"
+  const dr = nome.match(/^(Dra?\.?)\s+(\S+(?:\s+\S+)?)/);
+  const ref = dr ? `a clínica ${/^Dra/.test(dr[1]) ? 'da' : 'do'} ${dr[1]} ${dr[2]}` : `${l.artigo} ${nome}`;
+  const v = [
+    () => [
+      `${saudacao()}, tudo bem?`,
+      `Me chamo João, trabalho com sites aqui em Recife. Tava vendo ${ref} no Google, ${l.avaliacoes} avaliações com nota ${notaBr(l.nota)} é coisa séria hein`,
+      `Reparei que vocês ainda não têm site, aí montei um rascunho de como poderia ficar:\n${l.previa}\n\nDá uma olhada quando puder e me diz o que achou? Se não fizer sentido, sem problema nenhum`,
+    ],
+    () => [
+      `${saudacao()}! Tudo certo?`,
+      `Sou o João, faço sites pra clínicas aqui de Recife. Vi ${ref} no Google e o pessoal elogia muito vocês por lá`,
+      `Como vocês ainda não têm site, fiz um rascunho rapidinho pra vocês verem como ficaria:\n${l.previa}\n\nO que acharam?`,
+    ],
+    () => [
+      `Oi, ${saudacao().toLowerCase()}!`,
+      `Aqui é o João, trabalho com criação de sites em Recife. Encontrei ${ref} pesquisando no Google, nota ${notaBr(l.nota)} com ${l.avaliacoes} avaliações, muito bom`,
+      `Vi que vocês não têm site ainda e fiz uma versão de exemplo, sem compromisso:\n${l.previa}\n\nSe puder, dá uma olhada e me fala o que achou`,
+    ],
+  ];
+  return v[variante(zap, v.length)]();
+}
 const RETORNOS = {
-  D2: l => `Oi! Passando só pra saber se conseguiu ver a prévia do site ${l.artigo} ${l.nome} 🙂\n${l.previa}`,
-  D5: l => `Uma curiosidade: a assistente de IA da prévia responde na hora perguntas como "vocês abrem sábado?", até de madrugada. Muita gente agenda com quem responde primeiro. Quer que eu coloque o site ${l.artigo === 'o' ? 'do' : 'da'} ${l.nome} no ar?`,
-  D10: l => `Última mensagem por aqui, prometo 🙂 Vou deixar a prévia no ar por mais alguns dias. Se quiser manter o site, é só me responder. Sucesso pra vocês!`,
+  D2: l => ['Oi! Conseguiu dar uma olhada?'],
+  D5: l => [
+    `Ah, uma coisa que esqueci de falar: tem um chatzinho no canto do site que responde as dúvidas dos ${l.nicho === 'Odontologia' ? 'pacientes' : 'clientes'} sozinho, até de madrugada`,
+    'Testa lá perguntando o horário de vocês, é bem legal de ver funcionando',
+  ],
+  D10: l => ['Vou parar de te encher por aqui rs', 'Se um dia quiser colocar o site no ar, é só me chamar. Abraço!'],
 };
 const artigoDe = nome => /^(spa|studio|est[uú]dio|espa[cç]o|n[uú]cleo|centro|consult[oó]rio|buddha|dr\.?\s|instituto|sal[aã]o|ateli[eê])/i.test(nome) ? 'o' : 'a';
 
@@ -279,13 +314,13 @@ export async function cicloFunil(env) {
   if (vez) {
     const [zap, a] = vez;
     const l = { ...LEADS[zap], artigo: artigoDe(LEADS[zap].nome) };
-    const texto = a.etapa === 'D0' ? l.d0 : RETORNOS[a.etapa](l);
+    const baloes = a.etapa === 'D0' ? aberturaD0(zap, l) : RETORNOS[a.etapa](l);
     const chave = chaveTelefone(zap);
     const conv = await lerConversa(env, chave);
-    conv.recentesIA = [...(conv.recentesIA || []), texto.trim()].slice(-10);
-    conv.msgs.push({ de: 'joao', texto, ts: agora });
+    conv.recentesIA = [...(conv.recentesIA || []), ...baloes.map(b => b.trim())].slice(-10);
+    for (const b of baloes) conv.msgs.push({ de: 'joao', texto: b, ts: agora });
     await salvarConversa(env, chave, conv);
-    await enviarTexto(env, zap, texto, 2500);
+    for (const b of baloes) await enviarTexto(env, zap, b, Math.min(1500 + b.length * 30, 6000));
     enviado = `${l.nome} · ${a.etapa}`;
     const [prox, dias] = ETAPAS[a.etapa];
     a[a.etapa] = agora; a.etapa = prox; a.proximoEm = agora + dias * DIA;

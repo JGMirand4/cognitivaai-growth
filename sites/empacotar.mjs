@@ -1,5 +1,6 @@
 // Empacota dist/ em worker/sites.js (o Worker serve as páginas direto do código, sem upload de assets).
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { nomeCurto } from './template.mjs';
 const ROOT = new URL('..', import.meta.url).pathname;
 const paginas = {}, dados = {};
 paginas[''] = readFileSync(ROOT + 'dist/index.html', 'utf8');
@@ -32,7 +33,7 @@ for (const f of readdirSync(ROOT + 'data').filter(f => f.endsWith('-notion.json'
     const zap = p.WhatsApp.replace(/\D/g, '');
     const slug = slugPorZap[zap];
     leads[zap] = { nome: p['Negócio'] === 'Ps estetica' ? 'PS Estética' : p['Negócio'], nicho: p.Nicho, bairro: p.Bairro, nota: p['Nota Google'], avaliacoes: p['Avaliações'], whatsapp: zap,
-      previa: previaPorZap[zap] || '', slug: slug || '', d0: slug && mensagens[slug] ? mensagens[slug].mensagem : '', obs: OBS[zap] || '' };
+      previa: previaPorZap[zap] || '', slug: slug || '', curto: nomeCurto(p['Negócio'] === 'Ps estetica' ? 'PS Estética' : p['Negócio']), d0: slug && mensagens[slug] ? mensagens[slug].mensagem : '', obs: OBS[zap] || '' };
   }
 }
 writeFileSync(ROOT + 'worker/sites.js', `export const PAGINAS = ${JSON.stringify(paginas)};\nexport const DADOS = ${JSON.stringify(dados)};\nexport const LEADS = ${JSON.stringify(leads)};\n`);

@@ -1,0 +1,81 @@
+// Worker das prévias: serve os sites estáticos (dist/) e o endpoint do assistente IA.
+// IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
+
+const LIMITE_MSGS = 10;
+const LIMITE_CHARS = 400;
+
+function promptSistema(d) {
+  return `Você é a assistente virtual da ${d.nome}, ${d.nicho === 'Odontologia' ? 'clínica odontológica' : 'clínica de estética'} no bairro ${d.bairro}, Recife-PE.
+Responda em português do Brasil, de forma simpática, curta (no máximo 3 frases) e objetiva.
+
+Informações confirmadas:
+- Endereço: ${d.endereco}
+- Telefone: ${d.telefone || 'não informado'}
+- WhatsApp para agendamento: ${d.whatsapp ? '+' + d.whatsapp : 'não informado'}
+- Horários: ${d.horarios?.length ? d.horarios.join('; ') : 'não informados, oriente a confirmar pelo WhatsApp'}
+- Avaliação no Google: ${d.nota ?? '-'} estrelas (${d.avaliacoes} avaliações)
+- O que pacientes dizem: ${(d.reviews || []).map(r => `"${r.texto}"`).join(' | ') || '-'}
+
+Regras:
+- Nunca informe preços, prazos de tratamento ou promessas de resultado: diga que isso é definido na avaliação.
+- Sobre um procedimento específico, explique brevemente o que é e diga que a equipe confirma a disponibilidade pelo WhatsApp.
+- Não dê diagnóstico. Em caso de dor ou urgência, oriente a chamar no WhatsApp imediatamente.
+- Para agendar, convide a pessoa a clicar no botão "Agendar pelo WhatsApp" do site.
+- Se perguntarem quem é você: assistente virtual com IA criada pela CognitivaAI.
+- Não invente informações que não estão acima.`;
+}
+
+async function gemini(env, sistema, mensagens) {
+  const modelo = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: sistema }] },
+      contents: mensagens.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      generationConfig: { maxOutputTokens: 300, temperature: 0.4 },
+    }),
+  });
+  if (!r.ok) throw new Error('gemini ' + r.status);
+  const j = await r.json();
+  return j.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+}
+
+async function workersAI(env, sistema, mensagens) {
+  const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+    messages: [{ role: 'system', content: sistema }, ...mensagens], max_tokens: 300, temperature: 0.4,
+  });
+  return r.response || '';
+}
+
+async function chat(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return Response.json({ erro: 'json' }, { status: 400 }); }
+  const slug = String(body.slug || '').replace(/[^a-z0-9-]/g, '');
+  const mensagens = (Array.isArray(body.mensagens) ? body.mensagens : [])
+    .slice(-LIMITE_MSGS)
+    .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map(m => ({ role: m.role, content: m.content.slice(0, LIMITE_CHARS) }));
+  if (!slug || !mensagens.length || mensagens.at(-1).role !== 'user') return Response.json({ erro: 'entrada' }, { status: 400 });
+
+  const dadosRes = await env.ASSETS.fetch(new URL(`/${slug}/dados.json`, request.url));
+  if (!dadosRes.ok) return Response.json({ erro: 'site' }, { status: 404 });
+  const sistema = promptSistema(await dadosRes.json());
+
+  try {
+    const resposta = env.GEMINI_API_KEY ? await gemini(env, sistema, mensagens) : await workersAI(env, sistema, mensagens);
+    return Response.json({ resposta: resposta.trim() });
+  } catch (e) {
+    console.error(e);
+    return Response.json({ resposta: 'Estou com instabilidade agora 😕 Fale com a equipe pelo botão do WhatsApp!' });
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
+    if (url.pathname.endsWith('/dados.json') || url.pathname === '/manifesto.json') return new Response('Not found', { status: 404 });
+    return env.ASSETS.fetch(request);
+  },
+};

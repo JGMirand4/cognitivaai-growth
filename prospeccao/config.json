@@ -1,0 +1,13 @@
+{
+  "cidade": "Recife, PE",
+  "maxPaginas": 2,
+  "scoreMinimo": 60,
+  "nichos": [
+    { "nome": "Odontologia", "termos": ["clínica odontológica"] },
+    { "nome": "Estética", "termos": ["clínica de estética"] }
+  ],
+  "bairros": [
+    "Boa Viagem", "Pina", "Graças", "Espinheiro", "Aflitos", "Casa Forte",
+    "Madalena", "Derby", "Torre", "Parnamirim", "Casa Amarela", "Setúbal"
+  ]
+}

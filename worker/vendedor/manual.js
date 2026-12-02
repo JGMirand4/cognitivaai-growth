@@ -14,7 +14,7 @@ Fechar a venda do plano certo para o cliente, de forma honesta, leve e sem press
 1. Site profissional: R$ 397 de implantação (ou 3x de R$ 139 no cartão) + R$ 69/mês.
    Inclui: site no domínio da clínica (ex.: nomedaclinica.com.br), feito para celular, botão de WhatsApp, mapa, avaliações do Google, otimização para aparecer nas buscas da região, hospedagem, cadeado de segurança (HTTPS) e pequenas alterações todo mês.
 2. Site + Atendente IA (o recomendado): R$ 697 de implantação + R$ 197/mês.
-   Tudo do plano Site + assistente de IA 24h no site, que responde pacientes (horários, endereço, serviços, como agendar) e leva a pessoa para o WhatsApp da clínica. A assistente também pode atender dentro do WhatsApp da clínica (o João combina os detalhes).
+   Tudo do plano Site + assistente de IA 24h no site, que responde pacientes (horários, endereço, serviços, como agendar) e leva a pessoa para o WhatsApp da clínica. A assistente também atende dentro do WhatsApp da própria clínica: a gente conecta em poucos minutos, ela responde os pacientes, anota pedidos de agendamento e passa para a equipe quando precisa de uma pessoa.
 3. Adicional (só junto com um dos planos): Agendamento online + lembretes automáticos de consulta no WhatsApp, que reduzem as faltas. R$ 497 de implantação + R$ 149/mês.
 
 Condições:

@@ -4,6 +4,7 @@ import {
   lerFunil, chaveTelefone, lerConversa, config, respondeuDeVerdade, ehAutomatica, acaoCliente,
   listarClientes, ETAPAS_CLIENTE, lerCliente, enviarTexto, registrarMsgSistema,
 } from './index.js';
+import { conectar, estado, alternar } from './atendente.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reais = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR');
@@ -48,6 +49,12 @@ export async function painel(request, env, url) {
       const cfg = await config(env); cfg.ativo = acao === 'ligar';
       await env.VENDEDOR.put('config', JSON.stringify(cfg));
       aviso = cfg.ativo ? 'Vendedor ligado.' : 'Vendedor pausado: nada será enviado nem respondido.';
+    } else if (zap && ['conectar_whatsapp', 'atendente_on', 'atendente_off'].includes(acao)) {
+      const c = await lerCliente(env, zap);
+      if (c && acao === 'conectar_whatsapp') {
+        try { await conectar(env, c); return Response.redirect(`${url.origin}/painel/qr/${c.slug}?t=${t}`, 303); }
+        catch (e) { aviso = 'Não consegui criar a conexão: ' + String(e).slice(0, 120); }
+      } else if (c) { await alternar(env, c, acao === 'atendente_on'); aviso = acao === 'atendente_on' ? 'Atendente ligada.' : 'Atendente pausada.'; }
     } else if (zap) {
       const c = await lerCliente(env, zap);
       const ok = c && await acaoCliente(env, c, acao, env.BASE_URL, enviarTexto, (z, b) => registrarMsgSistema(env, z, b));
@@ -58,6 +65,8 @@ export async function painel(request, env, url) {
   aviso = url.searchParams.get('aviso') || '';
 
   const [cfg, f, clientes] = await Promise.all([config(env), lerFunil(env), listarClientes(env)]);
+  const waEstado = {};
+  for (const c of clientes) if (c.atendente?.instancia) waEstado[c.zap] = await estado(env, c);
   const travaAte = env.ENVIOS_A_PARTIR_DE && Date.now() < Date.parse(env.ENVIOS_A_PARTIR_DE) ? Date.parse(env.ENVIOS_A_PARTIR_DE) : 0;
 
   const linhas = [];
@@ -123,6 +132,13 @@ export async function painel(request, env, url) {
   </details>`;
 
   const form = (zap, acao, txt, cls = '') => `<form method="post"><input type="hidden" name="zap" value="${esc(zap)}"><button name="acao" value="${acao}" class="${cls}">${txt}</button></form>`;
+  const comIA = c => /ia/.test(c.plano || '') && ['aguardando_pagamento', 'publicado'].includes(c.etapa);
+  const botoesIA = c => {
+    if (!comIA(c)) return '';
+    const st = waEstado[c.zap];
+    if (st !== 'open') return form(c.zap, 'conectar_whatsapp', st ? 'Reconectar WhatsApp da clínica' : 'Conectar WhatsApp da clínica', 'sec');
+    return c.atendente?.ativo ? form(c.zap, 'atendente_off', 'Pausar atendente IA', 'sec') : form(c.zap, 'atendente_on', 'Ligar atendente IA');
+  };
   const botoes = c => {
     const ver = ['em_revisao', 'aguardando_aprovacao', 'aguardando_pagamento', 'publicado'].includes(c.etapa) ? `<a class="btn sec" href="/${c.slug}/final/" target="_blank">${ic('link', 'mini')} Ver site final</a>` : '';
     return ver + ({
@@ -130,7 +146,7 @@ export async function painel(request, env, url) {
       aguardando_aprovacao: form(c.zap, 'implantacao_paga', 'Já pagou: publicar', 'sec'),
       aguardando_pagamento: form(c.zap, 'implantacao_paga', 'Implantação paga ✓'),
       publicado: form(c.zap, 'mensalidade_paga', 'Mensalidade paga ✓'),
-    }[c.etapa] || '') + (c.etapa !== 'cancelado' ? form(c.zap, 'cancelar', 'Cancelar', 'perigo') : '');
+    }[c.etapa] || '') + botoesIA(c) + (c.etapa !== 'cancelado' ? form(c.zap, 'cancelar', 'Cancelar', 'perigo') : '');
   };
   const cartaoCliente = c => {
     const idx = ENTREGA.findIndex(([e]) => e === c.etapa);
@@ -145,6 +161,7 @@ export async function painel(request, env, url) {
     <p class="meta">Plano <b>${esc(c.plano.replace(/_/g, ' + ').replace('ia', 'IA'))}</b> · Implantação ${reais(c.implantacao)}${c.mesesGratis ? ` · ${c.mesesGratis} mês(es) grátis` : ''}${c.etapa === 'publicado' ? ` · Próxima mensalidade ${soData(c.proximaMensalidade)}` : ''}</p>
     <div class="chips">${chip(m.fotos.length, `${m.fotos.length || ''} foto(s)`)}${chip(m.logo, 'Logo')}${chip(m.servicos.length, `${m.servicos.length || ''} serviço(s)`)}${c.nicho === 'Odontologia' ? chip(m.cro, 'CRO') : ''}${chip(m.dominio, m.dominio ? esc(m.dominio) : 'Domínio')}</div>
     ${c.midias.length ? `<div class="fotos">${c.midias.slice(0, 8).map(x => `<img src="/midia/${x.id}" alt="" loading="lazy">`).join('')}</div>` : ''}
+    ${comIA(c) ? `<p class="meta">Atendente IA no WhatsApp: <b>${waEstado[c.zap] === 'open' ? (c.atendente?.ativo ? '🟢 atendendo' : '⏸️ pausada') : waEstado[c.zap] ? '🔴 desconectado' : 'não conectada'}</b></p>` : ''}
     <div class="botoes">${botoes(c)}</div>
   </div>`;
   };

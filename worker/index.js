@@ -3,6 +3,7 @@ import { PAGINAS, DADOS } from './sites.js';
 import Anthropic from '@anthropic-ai/sdk';
 import { webhookEvolution, admin, adminFunil, cicloFunil, registrarVisita, lerCliente } from './vendedor/index.js';
 import { painel } from './vendedor/painel.js';
+import { webhookClinica, paginaQR, pensar as pensarAtendente } from './vendedor/atendente.js';
 import { servirMidia, renderFinal } from './vendedor/entrega.js';
 import { LEADS } from './sites.js';
 import agencia from '../agencia.json';
@@ -102,6 +103,20 @@ export default {
     if (url.pathname.startsWith('/api/vendedor/')) return admin(request, env, url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
     if (url.pathname === '/painel') return painel(request, env, url);
+    // Atendente IA no WhatsApp das clínicas clientes
+    const wc = url.pathname.match(/^\/webhook\/clinica\/([a-z0-9-]+)\/(.+)$/);
+    if (wc && request.method === 'POST' && wc[2] === env.ADMIN_TOKEN && ZAP_POR_SLUG[wc[1]]) return webhookClinica(request, env, wc[1], ZAP_POR_SLUG[wc[1]]);
+    if (url.pathname === '/api/atendente/simular' && request.headers.get('x-admin-token') === env.ADMIN_TOKEN) {
+      const b = await request.json();
+      const c = { slug: b.slug, material: b.material || {}, zap: '' };
+      return Response.json(await pensarAtendente(env, DADOS[b.slug], c, b.msgs || []));
+    }
+    const qr = url.pathname.match(/^\/painel\/qr\/([a-z0-9-]+)$/);
+    if (qr && url.searchParams.get('t') === env.ADMIN_TOKEN && ZAP_POR_SLUG[qr[1]]) {
+      const cli = await lerCliente(env, ZAP_POR_SLUG[qr[1]]);
+      if (!cli) return new Response('Cliente não encontrado', { status: 404 });
+      return new Response(await paginaQR(env, cli), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname.startsWith('/midia/')) return servirMidia(env, url.pathname.slice(7));
     // Site final de clientes: /<slug>/final/ (revisão) e /<slug>/ depois de publicado
     const partes = url.pathname.split('/').filter(Boolean);

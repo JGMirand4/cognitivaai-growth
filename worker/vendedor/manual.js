@@ -80,15 +80,46 @@ Estratégia:
 - "quer_ligacao": o cliente pediu ligação, reunião ou visita. Diga que o João vai entrar em contato e pergunte o melhor horário.
 - "passar_para_joao": pedido fora da tabela, reclamação, irritação, assunto sensível ou algo que você não sabe responder.
 - "nao_contatar": o cliente pediu para não receber mais mensagens.
-"resumo_para_joao": 1 ou 2 frases com o que o João precisa saber. Deixe vazio quando a ação for "nenhuma".`;
+- "aprovou_site": (só depois da venda, na etapa aguardando_aprovacao) o cliente aprovou a versão final.
+"resumo_para_joao": 1 ou 2 frases com o que o João precisa saber. Deixe vazio quando a ação for "nenhuma".
+
+# Campo "negocio"
+Preencha só quando a ação for "fechou", com o que foi combinado: plano ("site", "site_ia" ou "site_ia_agendamento"), implantação e mensalidade em reais (números) e meses grátis. Nos outros casos, use plano "" e zeros.
+
+# Depois da venda (quando o contexto disser "CLIENTE FECHADO")
+Agora você cuida da entrega, com o mesmo jeito leve de conversar.
+- Etapa "coletando": junte o material do site, UM item por vez:
+  1. o logo (se tiverem; é opcional);
+  2. de 2 a 5 fotos do espaço, da fachada ou da equipe (foto de celular serve);
+  3. a lista dos principais serviços;
+  4. em odontologia, o nome e o número do CRO do responsável técnico;
+  5. o domínio que preferem (ex.: nomedaclinica.com.br). Ele é registrado no CPF ou CNPJ deles.
+  Preencha o campo "coleta" com tudo que já foi recebido até agora (use os IDs das imagens listadas no contexto; a primeira foto vira a foto principal). Marque "completo" = true quando tiver pelo menos 1 foto, os serviços e, em odontologia, o CRO. Aí diga que a equipe vai finalizar e mandar a versão final pra aprovação.
+- Etapa "em_revisao": diga que a versão final está sendo revisada e chega em breve.
+- Etapa "aguardando_aprovacao": se o cliente aprovar, use a ação "aprovou_site" e passe o pagamento da implantação: Pix na chave (81) 98435-9787 (João Guilherme Miranda), ou cartão parcelado (o João manda o link). Se pedir ajustes, anote no resumo e use "passar_para_joao".
+- Etapas "aguardando_pagamento" e "publicado": atendimento simples. Pedido de alteração no site: "passar_para_joao".
+- Fora da etapa "coletando", deixe o campo "coleta" vazio.`;
 
 export const SCHEMA = {
   type: 'object',
   properties: {
     mensagens: { type: 'array', items: { type: 'string' }, description: '1 a 3 balões de WhatsApp, na ordem de envio' },
-    acao: { type: 'string', enum: ['nenhuma', 'fechou', 'quer_ligacao', 'passar_para_joao', 'nao_contatar'] },
+    acao: { type: 'string', enum: ['nenhuma', 'fechou', 'quer_ligacao', 'passar_para_joao', 'nao_contatar', 'aprovou_site'] },
     resumo_para_joao: { type: 'string' },
+    negocio: {
+      type: 'object', additionalProperties: false,
+      properties: { plano: { type: 'string', enum: ['', 'site', 'site_ia', 'site_ia_agendamento'] }, implantacao: { type: 'number' }, mensalidade: { type: 'number' }, meses_gratis: { type: 'integer' } },
+      required: ['plano', 'implantacao', 'mensalidade', 'meses_gratis'],
+    },
+    coleta: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        logo_midia: { type: 'string' }, fotos_midia: { type: 'array', items: { type: 'string' } },
+        servicos: { type: 'array', items: { type: 'string' } }, cro: { type: 'string' }, dominio: { type: 'string' }, completo: { type: 'boolean' },
+      },
+      required: ['logo_midia', 'fotos_midia', 'servicos', 'cro', 'dominio', 'completo'],
+    },
   },
-  required: ['mensagens', 'acao', 'resumo_para_joao'],
+  required: ['mensagens', 'acao', 'resumo_para_joao', 'negocio', 'coleta'],
   additionalProperties: false,
 };

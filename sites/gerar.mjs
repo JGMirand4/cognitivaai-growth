@@ -52,7 +52,7 @@ for (const l of sel) {
   writeFileSync(`${ROOT}dist/${slug}/dados.json`, JSON.stringify({
     nome: nomeCurto(l.nome), nicho: l.nicho, bairro: l.bairro, endereco: l.endereco, telefone: l.telefone,
     whatsapp: l.whatsapp, horarios: l.horarios, nota: l.nota, avaliacoes: l.avaliacoes,
-    reviews: d.reviews.slice(0, 5).map(r => ({ nota: r.nota, texto: r.texto.slice(0, 300) })),
+    reviews: d.reviews.slice(0, 5).map(r => ({ nota: r.nota, texto: r.texto.slice(0, 400), autor: r.autor })), slug, nomeCompleto: l.nome,
   }));
   manifesto[slug] = { nome: l.nome, placeId: l.id, nicho: l.nicho, whatsapp: l.whatsapp };
   console.log('✓', slug, `(${d.reviews.length} avaliações)`);

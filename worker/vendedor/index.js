@@ -2,6 +2,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { MANUAL, SCHEMA } from './manual.js';
 import { LEADS } from '../sites.js';
+import { lerCliente, criarCliente, guardarMidia, contextoCliente, aplicarSaida, acaoCliente, listarClientes, lembretesMensalidade, ETAPAS_CLIENTE } from './entrega.js';
 
 const MODELO = 'claude-opus-5-5';
 const PAUSA_JOAO_MS = 24 * 3600 * 1000;   // João escreveu manualmente: IA pausa 24h naquela conversa
@@ -75,7 +76,7 @@ const enviarTexto = (env, destino, texto, atrasoMs = 1500) =>
   evolution(env, '/message/sendText', { number: destino, text: texto, delay: atrasoMs });
 
 // ---------- cérebro ----------
-function montarContexto(lead, msgs, agora) {
+function montarContexto(lead, msgs, agora, cliente) {
   const quando = agora.toLocaleString('pt-BR', { timeZone: 'America/Recife', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const nomes = { joao: 'João (CognitivaAI)', ia: 'Você (assistente IA da CognitivaAI)', cliente: 'Cliente' };
   const transcricao = msgs.map(m => ehAutomatica(m) ? `[Resposta automática do WhatsApp da clínica] ${m.texto}` : `[${nomes[m.de]}] ${m.texto}`).join('\n');
@@ -90,13 +91,15 @@ Dados do lead:
 - Observações: ${lead.obs || '-'}
 - Abriu a prévia? ${lead.visitas ? `sim, ${lead.visitas} vez(es)` : 'ainda não (ou não sabemos)'}. Não diga ao cliente que você sabe disso.
 
+${contextoCliente(cliente)}
+
 Conversa no WhatsApp até agora:
 ${transcricao}
 
 Escreva a próxima resposta da CognitivaAI para o cliente.`;
 }
 
-export async function pensar(env, lead, msgs, agora = new Date()) {
+export async function pensar(env, lead, msgs, agora = new Date(), cliente = null) {
   const vis = lead.slug ? await env.VENDEDOR.get('visitas:' + lead.slug, 'json') : null;
   lead = { ...lead, visitas: vis?.total || 0 };
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -106,7 +109,7 @@ export async function pensar(env, lead, msgs, agora = new Date()) {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     system: [{ type: 'text', text: MANUAL, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: montarContexto(lead, msgs, agora) }],
+    messages: [{ role: 'user', content: montarContexto(lead, msgs, agora, cliente) }],
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
   });
   if (resp.stop_reason === 'refusal') {
@@ -141,7 +144,8 @@ async function responder(env, chave, lead, destino, numero, idMsg) {
     }
     return;
   }
-  const saida = await pensar(env, lead, conv.msgs);
+  const cliente = await lerCliente(env, lead.whatsapp);
+  const saida = await pensar(env, lead, conv.msgs, new Date(), cliente);
 
   conv = await lerConversa(env, chave);
   if (conv.ultimoIdCliente !== idMsg || conv.pausadoAte > Date.now()) return;
@@ -157,8 +161,21 @@ async function responder(env, chave, lead, destino, numero, idMsg) {
   for (const m of saida.mensagens) {
     await enviarTexto(env, destino, m, Math.min(800 + m.length * 15, 4000));
   }
-  if (saida.acao !== 'nenhuma') await avisarJoao(env, lead, saida.acao, saida.resumo_para_joao, numero);
+  if (saida.acao === 'fechou' && !cliente) await criarCliente(env, lead, saida.negocio);
+  await aplicarSaida(env, cliente || (saida.acao === 'fechou' ? await lerCliente(env, lead.whatsapp) : null), saida,
+    txt => enviarTexto(env, env.JOAO_NUMERO, txt + `\n\nPainel: ${env.BASE_URL}/painel?t=${env.ADMIN_TOKEN}`, 0));
+  if (!['nenhuma', 'aprovou_site'].includes(saida.acao)) await avisarJoao(env, lead, saida.acao, saida.resumo_para_joao, numero);
 }
+
+// Registra mensagens enviadas pelo sistema no histórico (para a IA ter contexto e não pausar)
+export async function registrarMsgSistema(env, zap, baloes) {
+  const chave = chaveTelefone(zap);
+  const conv = await lerConversa(env, chave);
+  conv.recentesIA = [...(conv.recentesIA || []), ...baloes.map(b => b.trim())].slice(-10);
+  for (const b of baloes) conv.msgs.push({ de: 'joao', texto: b, ts: Date.now() });
+  await salvarConversa(env, chave, conv);
+}
+export { enviarTexto, lerConversa, config, respondeuDeVerdade, acaoCliente, listarClientes, lembretesMensalidade, ETAPAS_CLIENTE, lerCliente };
 
 export async function webhookEvolution(request, env, ctx) {
   const evento = await request.json().catch(() => null);
@@ -174,8 +191,15 @@ export async function webhookEvolution(request, env, ctx) {
     if (!lead) continue; // TRAVA 1: só conversa com leads do CRM
     const funil = await lerFunil(env);
     if (!funil.ativos[lead.whatsapp]) continue; // TRAVA 2: só com clínicas que já entraram no funil
-    const texto = textoDaMensagem(d.message);
+    let texto = textoDaMensagem(d.message);
     if (!texto) continue;
+    if (!key.fromMe && (d.message?.imageMessage || d.message?.documentMessage)) {
+      const cli = await lerCliente(env, lead.whatsapp);
+      if (cli && cli.etapa === 'coletando') {
+        const id = await guardarMidia(env, cli, key, d.message).catch(e => { console.error('midia', e); return null; });
+        if (id) texto = `[imagem recebida, id=${id}${d.message.imageMessage?.caption ? ': ' + d.message.imageMessage.caption : ''}]`;
+      }
+    }
 
     const conv = await lerConversa(env, chave);
     if (key.fromMe) {
@@ -222,7 +246,7 @@ export async function admin(request, env, url) {
   }
   if (url.pathname.endsWith('/simular')) {
     const lead = LEADS[corpo.lead] || Object.values(LEADS)[0];
-    const saida = await pensar(env, lead, corpo.msgs || []);
+    const saida = await pensar(env, lead, corpo.msgs || [], new Date(), corpo.cliente || null);
     return Response.json({ lead: lead.nome, ...saida });
   }
   if (url.pathname.endsWith('/conversas')) {
@@ -369,6 +393,7 @@ export async function cicloFunil(env) {
     const [prox, dias] = ETAPAS[a.etapa];
     a[a.etapa] = agora; a.etapa = prox; a.proximoEm = agora + dias * DIA;
   }
+  if (!enviado) enviado = await lembretesMensalidade(env, enviarTexto, (z, b) => registrarMsgSistema(env, z, b));
   await salvarFunil(env, f);
   return { enviado, emAndamento, fila: f.fila.length };
 }

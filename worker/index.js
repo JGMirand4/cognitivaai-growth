@@ -1,7 +1,13 @@
 // Worker das prévias: serve os sites estáticos (dist/) e o endpoint do assistente IA.
 import { PAGINAS, DADOS } from './sites.js';
 import Anthropic from '@anthropic-ai/sdk';
-import { webhookEvolution, admin, adminFunil, cicloFunil, registrarVisita } from './vendedor/index.js';
+import { webhookEvolution, admin, adminFunil, cicloFunil, registrarVisita, lerCliente } from './vendedor/index.js';
+import { painel } from './vendedor/painel.js';
+import { servirMidia, renderFinal } from './vendedor/entrega.js';
+import { LEADS } from './sites.js';
+import agencia from '../agencia.json';
+const ZAP_POR_SLUG = Object.fromEntries(Object.values(LEADS).filter(l => l.slug).map(l => [l.slug, l.whatsapp]));
+const htmlResp = (h, extra = {}) => new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...extra } });
 // IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
 
 const LIMITE_MSGS = 10;
@@ -95,6 +101,22 @@ export default {
     if (url.pathname === '/api/vendedor/funil') return adminFunil(request, env);
     if (url.pathname.startsWith('/api/vendedor/')) return admin(request, env, url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
+    if (url.pathname === '/painel') return painel(request, env, url);
+    if (url.pathname.startsWith('/midia/')) return servirMidia(env, url.pathname.slice(7));
+    // Site final de clientes: /<slug>/final/ (revisão) e /<slug>/ depois de publicado
+    const partes = url.pathname.split('/').filter(Boolean);
+    if (partes.length && ZAP_POR_SLUG[partes[0]] && (partes[1] === 'final' || partes.length === 1)) {
+      const cli = await lerCliente(env, ZAP_POR_SLUG[partes[0]]);
+      const temFinal = cli && ['em_revisao', 'aguardando_aprovacao', 'aguardando_pagamento', 'publicado'].includes(cli.etapa);
+      if (partes[1] === 'final') {
+        if (!temFinal) return new Response('Versão final ainda não está pronta.', { status: 404 });
+        return htmlResp(renderFinal(cli, agencia, { publicado: cli.etapa === 'publicado' }), { 'Cache-Control': 'no-store' });
+      }
+      if (cli?.etapa === 'publicado' && url.pathname.endsWith('/')) {
+        ctx.waitUntil(registrarVisita(env, partes[0], request).catch(() => {}));
+        return htmlResp(renderFinal(cli, agencia, { publicado: true }), { 'Cache-Control': 'public, max-age=300' });
+      }
+    }
     const slug = url.pathname.replace(/^\/+|\/+$/g, '');
     if (slug && !url.pathname.endsWith('/') && PAGINAS[slug]) return Response.redirect(url.origin + '/' + slug + '/', 301);
     const html = PAGINAS[slug];

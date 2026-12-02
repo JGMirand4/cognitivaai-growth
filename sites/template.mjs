@@ -23,8 +23,16 @@ export function renderSite(d, agencia, { previa = true } = {}) {
   const n = NICHOS[d.nicho] || NICHOS.Odontologia;
   const h = hash(d.slug || d.nome);
   const pal = n.paletas[h % n.paletas.length];
-  const [imgHero, imgSobre] = n.imagens[(h >>> 3) % n.imagens.length];
+  // Versão final: usa fotos, logo, serviços e CRO enviados pelo cliente
+  const fotosProprias = (d.fotos || []).length > 0;
+  const [imgHero, imgSobre] = fotosProprias ? [d.fotos[0], d.fotos[1] || d.fotos[0]] : n.imagens[(h >>> 3) % n.imagens.length];
+  const icPadrao = d.nicho === 'Odontologia' ? 'dente' : 'folha';
+  const servicos = (d.servicos || []).length
+    ? d.servicos.slice(0, 9).map(t => { const m = n.servicos.find(([, tt]) => tt.toLowerCase().split(' ')[0] === String(t).toLowerCase().split(' ')[0]); return [m ? m[0] : icPadrao, t, m ? m[2] : '']; })
+    : n.servicos;
+  const legal = d.cro ? `Responsável técnico: ${d.cro}` : n.rodapeLegal;
   const nome = nomeCurto(d.nome);
+  const marcaHtml = d.logo ? `<img class="logo-img" src="${d.logo}" alt="${esc(nome)}">` : `<div class="mono">${esc(iniciais(nome))}</div>`;
   const zap = d.whatsapp ? wa(d.whatsapp, `Olá! Vim pelo site ${da(nome)} e gostaria de agendar um horário.`) : '#contato';
   const mapa = `https://www.google.com/maps?q=${encodeURIComponent(d.nome + ', ' + d.endereco)}&output=embed`;
   const reviews = (d.reviews || []).filter(r => r.texto && r.texto.length > 40 && r.nota >= 4).slice(0, 3);
@@ -71,6 +79,7 @@ img{display:block;max-width:100%;height:auto}
 header{position:sticky;top:0;z-index:20;background:rgba(251,250,248,.88);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--borda)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}
 .marca{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.logo-img{height:40px;width:auto;max-width:140px;object-fit:contain}
 .mono{width:38px;height:38px;border-radius:12px;background:var(--escura);color:#fff;display:grid;place-items:center;font:600 .95rem Fraunces,serif;flex:none}
 .marca span{font:600 1.12rem Fraunces,serif;color:var(--escura);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav{display:flex;gap:26px}
@@ -245,7 +254,7 @@ section{padding:84px 0}
 <body>
 ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.nome)}</b> para ${esc(nome)}</span>${contatoAgencia ? `<a href="${contatoAgencia}" target="_blank" rel="noopener">Quero este site</a>` : ''}</div>` : ''}
 <header><div class="wrap">
-  <a class="marca" href="#"><div class="mono">${esc(iniciais(nome))}</div><span>${esc(nome)}</span></a>
+  <a class="marca" href="#">${marcaHtml}<span>${esc(nome)}</span></a>
   <nav><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a>${reviews.length ? '<a href="#depoimentos">Depoimentos</a>' : ''}<a href="#contato">Contato</a></nav>
   <a class="btn peq" href="${zap}" target="_blank" rel="noopener">Agendar</a>
 </div></header>
@@ -279,7 +288,7 @@ ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.n
 
 <section id="servicos"><div class="wrap">
   <div class="titulo-sec rev"><span class="selo">Serviços</span><h2>Como podemos cuidar de você</h2><p>Atendimento com planejamento individual e acompanhamento próximo.</p></div>
-  <div class="grid">${n.servicos.map(([i, t, p]) => `<div class="card serv rev"><div class="ib">${ic(i)}</div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+  <div class="grid">${servicos.map(([i, t, p]) => `<div class="card serv rev"><div class="ib">${ic(i)}</div><h3>${esc(t)}</h3>${p ? `<p>${esc(p)}</p>` : ''}</div>`).join('')}</div>
 </div></section>
 
 <section class="sobre" id="sobre"><div class="wrap">
@@ -337,11 +346,11 @@ ${reviews.length ? `<section id="depoimentos"><div class="wrap">
 
 <footer class="rodape"><div class="wrap">
   <div class="cols">
-    <div><a class="marca" href="#"><div class="mono">${esc(iniciais(nome))}</div><span>${esc(nome)}</span></a><p>${esc(n.subtitulo)}</p></div>
+    <div><a class="marca" href="#">${marcaHtml}<span>${esc(nome)}</span></a><p>${esc(n.subtitulo)}</p></div>
     <div><h4>Endereço</h4><p>${esc(d.endereco)}</p></div>
     <div><h4>Contato</h4><p>${d.whatsapp ? `<a href="${zap}" target="_blank" rel="noopener">WhatsApp</a><br>` : ''}${d.telefone ? `<a href="tel:${esc(d.telefone.replace(/\D/g, ''))}">${esc(d.telefone)}</a>` : ''}</p></div>
   </div>
-  <div class="legal">© ${new Date().getFullYear()} ${esc(nome)}${n.rodapeLegal ? ` · ${esc(n.rodapeLegal)}` : ''} · Fotos ilustrativas: Unsplash · Site e assistente IA por <b>${esc(agencia.nome)}</b></div>
+  <div class="legal">© ${new Date().getFullYear()} ${esc(nome)}${legal ? ` · ${esc(legal)}` : ''}${fotosProprias ? '' : ' · Fotos ilustrativas: Unsplash'} · Site e assistente IA por <b>${esc(agencia.nome)}</b></div>
 </div></footer>
 
 <div class="flutua">

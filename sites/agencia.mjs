@@ -159,7 +159,7 @@ ${header()}
     <span class="eyebrow">Linha Clínicas</span>
     <h2>Presença digital e atendimento com IA para clínicas.</h2>
     <p>Uma solução pronta para clínicas e consultórios, construída sobre a nossa engenharia de agentes.</p>
-    <ul><li>Site profissional no domínio da clínica</li><li>Assistente de IA que responde pacientes 24h</li><li>Agendamento e lembretes automáticos</li></ul>
+    <ul><li>Site profissional no domínio da clínica</li><li>Assistente de IA que responde pacientes 24h</li><li>Pedidos de agendamento anotados e repassados à equipe</li></ul>
     <a class="btn contorno" href="/clinicas/">Conhecer a Linha Clínicas ${ic('seta', 'mini')}</a>
   </div>
   <div class="chat" aria-hidden="true">

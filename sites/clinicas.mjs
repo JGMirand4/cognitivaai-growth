@@ -10,7 +10,6 @@ const CTA_PLANO = p => zap(`Olá! Vi a Linha Clínicas da CognitivaIA e tenho in
 const planos = [
   { nome: 'Site', preco: '69', impl: 'R$ 397 de implantação (ou 3x)', top: false, itens: ['Site profissional feito para celular', 'Domínio próprio (.com.br) no seu nome', 'Avaliações do Google, mapa e horários', 'Botão direto para o seu WhatsApp', 'Otimizado para buscas na sua região', 'Hospedagem e pequenas alterações mensais'] },
   { nome: 'Site + Assistente IA', preco: '197', impl: 'R$ 697 de implantação', top: true, itens: ['Tudo do plano Site', 'Assistente de IA respondendo 24h', 'Atendimento no site e no WhatsApp', 'Respostas com as informações reais da clínica', 'Encaminha o paciente para agendar', 'Nunca informa preço nem dá diagnóstico'] },
-  { nome: 'Agendamento', preco: '149', impl: 'adicional · R$ 497 de implantação', top: false, itens: ['Agenda online integrada', 'Lembretes automáticos de consulta', 'Menos faltas e remarcações', 'Funciona junto com qualquer plano'] },
 ];
 const faq = [
   ['Preciso pagar alguma coisa antes?', 'Não. Montamos uma prévia do seu site sem custo. Você só paga a implantação depois de aprovar a versão final.'],
@@ -60,7 +59,7 @@ ${FONTES}
 .passos div{padding:28px 28px 0 0}
 .passos .n{font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--vinho)}
 .passos h3{font-size:1.6rem;margin:14px 0 10px}.passos p{color:var(--suave)}
-.planos{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linha)}
+.planos{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--linha);max-width:900px}
 .plano{padding:40px 32px;display:flex;flex-direction:column;border-left:1px solid var(--linha);position:relative}
 .plano:first-child{border-left:0}
 .plano.top{background:var(--vinho);color:#fff;border-color:var(--vinho)}

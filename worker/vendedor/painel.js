@@ -1,4 +1,5 @@
-// Painel do João: funil, conversas, clientes e botões de ação. Acesso por link com token.
+// Painel da CognitivaIA: Visão geral (funil, clientes, conversas) + CRM (todos os leads, etapas, notas).
+// Acesso por link com token. Identidade: branco, vinho, Source Serif + Manrope + JetBrains Mono.
 import { LEADS } from '../sites.js';
 import {
   lerFunil, chaveTelefone, lerConversa, config, respondeuDeVerdade, ehAutomatica, acaoCliente,
@@ -13,6 +14,7 @@ const hora = ts => ts ? new Date(ts).toLocaleString('pt-BR', { ...tz, day: '2-di
 const soData = ts => ts ? new Date(ts).toLocaleDateString('pt-BR', { ...tz, day: '2-digit', month: '2-digit' }) : '–';
 const iniciais = n => String(n || '?').replace(/^(dra?)\.?\s+/i, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const fone = z => String(z || '').replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
 
 const IC = {
   envio: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
@@ -20,32 +22,332 @@ const IC = {
   balao: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   trofeu: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   dinheiro: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
-  alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
-  brilho: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
   atualizar: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
   pausa: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
   play: '<path d="m6 3 14 9-14 9V3z"/>',
   zap: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   link: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-  fila: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  mapa: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  busca: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  voltar: '<path d="m15 18-6-6 6-6"/>',
+  baixar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
 };
-const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 
 const SEQ = ['D0', 'D2', 'D5', 'D10'];
 const SEQ_ROT = { D0: 'Abertura', D2: 'Dia 2', D5: 'Dia 5', D10: 'Dia 10' };
 const ENTREGA = [['coletando', 'Material'], ['em_revisao', 'Revisão'], ['aguardando_aprovacao', 'Aprovação'], ['aguardando_pagamento', 'Pagamento'], ['publicado', 'No ar']];
+// Etapas do CRM (ordem do quadro)
+const ETAPAS_CRM = [
+  ['novo', 'Novo'], ['fila', 'Na fila'], ['contatado', 'Contatado'], ['abriu', 'Abriu a prévia'],
+  ['respondeu', 'Respondeu'], ['negociando', 'Negociando'], ['fechado', 'Fechado'], ['perdido', 'Perdido'], ['nao_contatar', 'Não contatar'],
+];
+const ROT_CRM = Object.fromEntries(ETAPAS_CRM);
 
 export const painelUrl = env => `${env.BASE_URL}/painel?t=${env.ADMIN_TOKEN}`;
 
+// ---------- layout ----------
+const CSS = `
+:root{--preto:#171717;--texto:#262626;--suave:#5f5f5f;--fraco:#8a8a8a;--linha:#e7e5e4;--fundo:#f7f6f4;--card:#fff;--vinho:#881337;--vinho-esc:#6b0f2b;--vinho-cl:#fbeef2;--verde:#15803d;--verde-cl:#e8f6ed;--azul:#1d4ed8;--azul-cl:#ecf1ff;--ambar:#b45309;--ambar-cl:#fdf3e3;--chat:#f3f1ee;--eu:#fbeef2}
+@media (prefers-color-scheme:dark){:root{--preto:#f4f4f5;--texto:#e7e7e9;--suave:#a6a6ad;--fraco:#7c7c84;--linha:#2a2a2f;--fundo:#0f0f11;--card:#18181b;--vinho:#e06787;--vinho-esc:#f07b99;--vinho-cl:#3a1621;--verde:#4ade80;--verde-cl:#12291b;--azul:#7aa2ff;--azul-cl:#152038;--ambar:#fbbf24;--ambar-cl:#2e230d;--chat:#121214;--eu:#2a1420}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;color:var(--preto);letter-spacing:-.015em}
+.ic{width:18px;height:18px;flex:none}.mini{width:14px;height:14px;vertical-align:-2px;flex:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.mono{font:500 .68rem "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--fraco)}
+header{background:var(--card);border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:20}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo .mk{position:relative;width:30px;height:30px;border:1.5px solid var(--preto);border-radius:2px;display:grid;place-items:center;font:500 15px "Source Serif 4",serif;color:var(--preto)}
+.logo .mk i{position:absolute;right:-4px;bottom:-4px;width:8px;height:8px;background:var(--vinho);border-radius:1px}
+.logo b{font:500 1.2rem "Source Serif 4",serif;color:var(--preto);display:block;line-height:1.1}.logo small{color:var(--fraco);font-size:.74rem}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:12px 14px;text-decoration:none;color:var(--suave);font-weight:600;font-size:.9rem;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--preto);border-bottom-color:var(--vinho)}
+.icbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);background:var(--card);color:var(--texto);border-radius:4px;padding:8px 11px;font:600 .82rem Manrope,sans-serif;text-decoration:none;cursor:pointer}
+main{padding:22px 0 60px}
+.aviso{background:var(--verde-cl);color:var(--verde);border-radius:4px;padding:11px 14px;margin-bottom:14px;font-weight:600}
+.estado{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--linha);border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.estado .pill{display:flex;align-items:center;gap:4px 9px;font-weight:700;flex-wrap:wrap}.estado small{color:var(--fraco);font-weight:500}
+@media(max-width:760px){.estado small{flex-basis:100%;padding-left:18px}}
+.pulso{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:p 2s infinite}.pulso.off{background:#ef4444;animation:none}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--linha);border:1px solid var(--linha);border-radius:6px;overflow:hidden}
+.kpi{background:var(--card);padding:16px}
+.kpi .ic{color:var(--vinho);margin-bottom:10px}
+.kpi b{display:block;font:500 1.9rem/1 "Source Serif 4",serif;color:var(--preto)}
+.kpi span{font-size:.78rem;color:var(--suave)}
+section{margin-top:30px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;border-bottom:1px solid var(--linha);padding-bottom:8px}
+.sec h2{font-size:1.3rem}.sec .n{font:500 .7rem "JetBrains Mono",monospace;color:var(--fraco)}
+.box{background:var(--card);border:1px solid var(--linha);border-radius:6px;padding:16px}
+.funil{display:grid;gap:10px}
+.funil .l{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;font-size:.88rem}
+.funil .b{height:10px;background:var(--linha);border-radius:2px;overflow:hidden}.funil .b i{display:block;height:100%;background:var(--vinho)}
+.funil .v{text-align:right;font-weight:700}
+.pend{display:grid;gap:8px}
+.pend a{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--linha);border-left:3px solid var(--vinho);border-radius:4px;padding:11px 14px;text-decoration:none;font-size:.92rem}
+.pend a.verde{border-left-color:#22c55e}.pend a.ambar{border-left-color:#f59e0b}.pend a.azul{border-left-color:#3b82f6}
+.pend a:after{content:"›";margin-left:auto;color:var(--fraco);font-size:1.2rem}
+.vazio{border:1px dashed var(--linha);border-radius:6px;padding:16px;color:var(--suave);font-size:.9rem;text-align:center;background:var(--card)}
+.av{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;font:600 .82rem Manrope,sans-serif;flex:none;background:var(--vinho-cl);color:var(--vinho)}
+.av.od{background:var(--azul-cl);color:var(--azul)}
+details.lead{background:var(--card);border:1px solid var(--linha);border-radius:6px;margin-bottom:8px;overflow:hidden}
+details.lead[open]{border-color:var(--vinho)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+.nm{flex:1;min-width:0}.nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{color:var(--suave);font-size:.8rem}
+.tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.t{font-style:normal;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:3px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;background:var(--linha);color:var(--suave)}
+.t.verde{background:var(--verde-cl);color:var(--verde)}.t.azul{background:var(--azul-cl);color:var(--azul)}.t.ambar{background:var(--ambar-cl);color:var(--ambar)}.t.vinho{background:var(--vinho-cl);color:var(--vinho)}
+.det{padding:0 14px 14px}
+.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 10px}
+.seq span{font-size:.7rem;color:var(--fraco);display:flex;flex-direction:column;gap:5px}
+.seq i{height:4px;border-radius:1px;background:var(--linha)}.seq .ok i{background:var(--vinho)}.seq .prox i{background:repeating-linear-gradient(90deg,var(--vinho) 0 6px,transparent 6px 10px)}
+.seq .ok,.seq .prox{color:var(--texto);font-weight:700}
+.meta{font-size:.82rem;color:var(--suave);margin:6px 0}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 10px}.links a{color:var(--vinho);font-weight:700;font-size:.84rem;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.conv{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto;background:var(--chat);border-radius:4px;padding:12px}
+.m{max-width:84%;padding:7px 10px 17px;border-radius:6px;font-size:.87rem;background:var(--card);position:relative;overflow-wrap:anywhere;border:1px solid var(--linha)}
+.m .quem{display:block;font-size:.68rem;font-weight:800;color:var(--vinho);margin-bottom:1px}
+.m .h{position:absolute;right:9px;bottom:3px;font-size:.64rem;color:var(--fraco)}
+.m.ia,.m.jo{align-self:flex-end;background:var(--eu);border-color:transparent}.m.jo .quem{color:var(--verde)}
+.m.auto{opacity:.6;font-style:italic}.m a{color:var(--vinho)}
+.cli{background:var(--card);border:1px solid var(--linha);border-radius:6px;padding:16px;margin-bottom:10px}
+.cli .topo{display:flex;align-items:center;gap:12px}.cli .topo>div:nth-child(2){flex:1}
+.cli .topo b{display:block;font:500 1.15rem "Source Serif 4",serif;color:var(--preto)}.cli .topo small{color:var(--suave);font-size:.8rem}
+.valor{text-align:right}.valor b{font:500 1.25rem "Source Serif 4",serif;color:var(--preto)}.valor small{color:var(--suave)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0 6px}
+.steps span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.68rem;color:var(--fraco);text-align:center;position:relative}
+.steps span:not(:first-child):before{content:"";position:absolute;top:11px;right:50%;width:100%;height:1px;background:var(--linha)}
+.steps span.ok:before,.steps span.atual:before{background:var(--vinho)}
+.steps i{width:23px;height:23px;border-radius:2px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.72rem;background:var(--linha);color:var(--suave);position:relative}
+.steps .ok i{background:var(--vinho);color:#fff}.steps .atual i{background:var(--card);color:var(--vinho);box-shadow:0 0 0 1.5px var(--vinho)}
+.steps .ok,.steps .atual{color:var(--texto);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:.74rem;padding:3px 9px;border-radius:3px;border:1px solid var(--linha);color:var(--suave)}.chip.ok{border-color:transparent;background:var(--verde-cl);color:var(--verde)}
+.fotos{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.fotos img{width:64px;height:64px;object-fit:cover;border-radius:3px;flex:none}
+.botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.btn{border:1px solid var(--vinho);background:var(--vinho);color:#fff;font:700 .84rem Manrope,sans-serif;padding:10px 14px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--vinho-esc)}
+button.sec,.btn.sec{background:transparent;color:var(--texto);border-color:var(--linha)}button.sec:hover,.btn.sec:hover{border-color:var(--preto)}
+button.perigo{background:transparent;color:#dc2626;border-color:#fecaca}
+.ab{display:grid;gap:12px}
+.ab .l{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;font-size:.85rem}
+.ab .b{height:9px;border-radius:2px;background:var(--linha);overflow:hidden;position:relative}
+.ab .b i{position:absolute;inset:0 auto 0 0}.ab .b .a{background:var(--vinho-cl)}.ab .b .r{background:var(--vinho)}
+.fila{display:flex;flex-wrap:wrap;gap:6px}.fila span{background:var(--card);border:1px solid var(--linha);border-radius:3px;padding:4px 10px;font-size:.8rem}
+details.grupo>summary{padding:0}
+/* CRM */
+.barra-crm{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.busca{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--linha);border-radius:4px;padding:0 12px}
+.busca input[type=text]{border:0;border-radius:0;background:transparent;color:var(--texto);font:500 .92rem Manrope,sans-serif;padding:11px 0;width:100%;outline:none}
+.seg{display:flex;border:1px solid var(--linha);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{background:transparent;border:0;color:var(--suave);border-radius:0;padding:9px 12px}.seg button.on{background:var(--preto);color:var(--fundo)}
+.quadro{display:grid;grid-auto-flow:column;grid-auto-columns:260px;gap:12px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}
+.col{background:var(--card);border:1px solid var(--linha);border-radius:6px;padding:10px;scroll-snap-align:start;align-self:start}
+.col h3{font:700 .78rem Manrope,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);display:flex;justify-content:space-between;margin:2px 4px 10px}
+.col h3 span{color:var(--fraco)}
+.card-crm{display:block;text-decoration:none;border:1px solid var(--linha);border-radius:4px;padding:10px;margin-bottom:8px;background:var(--fundo)}
+.card-crm:hover{border-color:var(--vinho)}
+.card-crm b{display:block;font-size:.88rem;line-height:1.3}.card-crm small{color:var(--suave);font-size:.76rem}
+.card-crm .tags{justify-content:flex-start;margin-top:6px}
+.card-crm .nota{font-size:.76rem;color:var(--suave);margin-top:6px;border-top:1px dashed var(--linha);padding-top:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--linha);border-radius:6px;overflow:hidden;font-size:.86rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--linha)}th{font:700 .72rem Manrope,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--fraco)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--fundo)}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:700;font-size:.8rem;color:var(--suave);margin:12px 0 5px}
+input[type=text],input[type=date],input[type=tel],select,textarea{width:100%;border:1px solid var(--linha);border-radius:3px;background:var(--card);color:var(--texto);font:500 .92rem Manrope,sans-serif;padding:10px}
+textarea{min-height:120px;resize:vertical}
+.info dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:.88rem}.info dt{color:var(--fraco)}.info dd{margin:0}
+footer{text-align:center;color:var(--fraco);font-size:.76rem;padding:20px 0 40px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis .kpi:last-child{grid-column:span 2}.tabs a{padding:12px 10px}.logo small{display:none}.grade2{grid-template-columns:1fr}.hide-m{display:none}.funil .l{grid-template-columns:90px 1fr 40px}}
+`;
+
+function pagina({ titulo, aba, t, corpo, aviso = '' }) {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#881337"><title>${esc(titulo)} · Painel CognitivaIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>${CSS}</style></head><body>
+<header><div class="wrap">
+  <div class="top">
+    <a class="logo" href="/painel?t=${t}"><span class="mk">C<i></i></span><span><b>CognitivaIA</b><small>Painel comercial · ${new Date().toLocaleTimeString('pt-BR', { ...tz, hour: '2-digit', minute: '2-digit' })}</small></span></a>
+    <a class="icbtn" href="">${ic('atualizar', 'mini')} Atualizar</a>
+  </div>
+  <nav class="tabs"><a class="${aba === 'geral' ? 'on' : ''}" href="/painel?t=${t}">Visão geral</a><a class="${aba === 'crm' ? 'on' : ''}" href="/painel/crm?t=${t}">CRM</a></nav>
+</div></header>
+<main class="wrap">${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ''}${corpo}</main>
+<footer>CognitivaIA · link privado, não compartilhe</footer>
+</body></html>`;
+}
+const resposta = h => new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Set-Cookie': 'cognitiva_interno=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax' } });
+
+const conversaHtml = conv => (conv?.msgs || []).slice(-30).map(m => {
+  const quem = m.de === 'cliente' ? (ehAutomatica(m) ? 'auto' : 'cli') : m.de === 'ia' ? 'ia' : 'jo';
+  const rot = { cli: 'Clínica', auto: 'Resposta automática', ia: 'Vendedor IA', jo: 'Você' }[quem];
+  return `<div class="m ${quem}"><span class="quem">${rot}</span>${esc(m.texto).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>').replace(/\n/g, '<br>')}<span class="h">${hora(m.ts)}</span></div>`;
+}).join('');
+
+// ---------- dados do CRM ----------
+async function dadosCrm(env) {
+  const [f, clientes, listaCrm, listaVis, listaExtra] = await Promise.all([
+    lerFunil(env), listarClientes(env),
+    env.VENDEDOR.list({ prefix: 'crm:' }), env.VENDEDOR.list({ prefix: 'visitas:' }), env.VENDEDOR.list({ prefix: 'crmx:' }),
+  ]);
+  const pegar = async (lista) => Object.fromEntries(await Promise.all(lista.keys.map(async k => [k.name.split(':').slice(1).join(':'), await env.VENDEDOR.get(k.name, 'json')])));
+  const [crm, vis, extra] = await Promise.all([pegar(listaCrm), pegar(listaVis), pegar(listaExtra)]);
+  const cliPorZap = Object.fromEntries(clientes.map(c => [c.zap, c]));
+  const convs = Object.fromEntries(await Promise.all(Object.keys(f.ativos).map(async z => [z, await lerConversa(env, chaveTelefone(z))])));
+  const fila = new Set(f.fila);
+  const base = { ...LEADS };
+  for (const [z, x] of Object.entries(extra)) if (!base[z]) base[z] = { ...x, whatsapp: z, manual: true };
+  const leads = Object.values(base).map(l => {
+    const z = l.whatsapp, a = f.ativos[z], conv = convs[z], cli = cliPorZap[z], c = crm[z] || {};
+    const visitas = vis[l.slug]?.total || 0;
+    const resp = conv ? respondeuDeVerdade(conv) : false;
+    let auto = 'novo';
+    if (cli && cli.etapa !== 'cancelado') auto = 'fechado';
+    else if (conv?.encerrada || conv?.ultimaAcao === 'nao_contatar') auto = 'nao_contatar';
+    else if (a?.status === 'encerrado' && !resp) auto = 'perdido';
+    else if (resp && ['quer_ligacao', 'passar_para_joao', 'fechou'].includes(conv?.ultimaAcao)) auto = 'negociando';
+    else if (resp) auto = 'respondeu';
+    else if (a?.D0 && visitas) auto = 'abriu';
+    else if (a?.D0) auto = 'contatado';
+    else if (a || fila.has(z)) auto = 'fila';
+    const etapa = c.etapa && c.etapa !== 'auto' ? c.etapa : auto;
+    const ultima = conv?.msgs?.at(-1)?.ts || a?.D0 || 0;
+    return { ...l, z, a, conv, cli, c, visitas, resp, auto, etapa, ultima };
+  });
+  return { leads, f };
+}
+
+// ---------- CRM: quadro/lista ----------
+async function paginaCrm(env, t, aviso) {
+  const { leads } = await dadosCrm(env);
+  const cartao = x => `<a class="card-crm" href="/painel/crm/${x.z}?t=${t}" data-busca="${esc((x.nome + ' ' + (x.bairro || '') + ' ' + (x.nicho || '') + ' ' + (x.c.notas || '')).toLowerCase())}" data-nicho="${esc(x.nicho || '')}">
+    <b>${esc(x.curto || x.nome)}</b><small>${esc(x.bairro || '')} · ${esc(x.nicho || '')}${x.nota ? ` · ★ ${x.nota}` : ''}</small>
+    <div class="tags">${x.visitas ? `<i class="t azul">${ic('olho', 'mini')} ${x.visitas}</i>` : ''}${x.resp ? '<i class="t verde">respondeu</i>' : ''}${x.c.proximo ? `<i class="t ambar">↻ ${esc(x.c.proximo.split('-').reverse().slice(0, 2).join('/'))}</i>` : ''}${x.manual ? '<i class="t">manual</i>' : ''}${x.c.etapa && x.c.etapa !== 'auto' ? '<i class="t vinho">fixado</i>' : ''}</div>
+    ${x.c.notas ? `<div class="nota">${esc(x.c.notas.slice(0, 90))}${x.c.notas.length > 90 ? '…' : ''}</div>` : ''}
+  </a>`;
+  const porEtapa = Object.fromEntries(ETAPAS_CRM.map(([k]) => [k, []]));
+  for (const x of leads) (porEtapa[x.etapa] ||= []).push(x);
+  for (const k in porEtapa) porEtapa[k].sort((a, b) => (b.ultima - a.ultima) || ((b.nota || 0) - (a.nota || 0)));
+  const ordemTab = [...leads].sort((a, b) => ETAPAS_CRM.findIndex(([k]) => k === b.etapa) - ETAPAS_CRM.findIndex(([k]) => k === a.etapa) || (b.ultima - a.ultima));
+  const resumo = ETAPAS_CRM.map(([k, r]) => `${r}: ${porEtapa[k].length}`).join(' · ');
+
+  const corpo = `
+  <div class="sec"><h2>CRM</h2><span class="n">${leads.length} leads</span></div>
+  <div class="barra-crm">
+    <div class="busca">${ic('busca', 'mini')}<input id="q" type="text" placeholder="Buscar por nome, bairro, nota…" autocomplete="off"></div>
+    <div class="seg" id="nicho"><button class="on" data-v="">Todos</button><button data-v="Odontologia">Odonto</button><button data-v="Estética">Estética</button></div>
+    <div class="seg" id="modo"><button class="on" data-v="quadro">Quadro</button><button data-v="lista">Lista</button></div>
+    <a class="icbtn" href="/painel/crm/novo?t=${t}">${ic('mais', 'mini')} Novo lead</a>
+    <a class="icbtn" href="/painel/crm.csv?t=${t}">${ic('baixar', 'mini')} CSV</a>
+  </div>
+  <p class="meta" style="margin-bottom:12px">${resumo}</p>
+  <div id="v-quadro" class="quadro">${ETAPAS_CRM.map(([k, r]) => `<div class="col"><h3>${r} <span>${porEtapa[k].length}</span></h3>${porEtapa[k].map(cartao).join('') || '<p class="meta" style="padding:4px">—</p>'}</div>`).join('')}</div>
+  <div id="v-lista" hidden><table><thead><tr><th>Negócio</th><th>Etapa</th><th class="hide-m">Bairro</th><th class="hide-m">Google</th><th>Último contato</th></tr></thead><tbody>
+  ${ordemTab.map(x => `<tr class="row" onclick="location.href='/painel/crm/${x.z}?t=${t}'" data-busca="${esc((x.nome + ' ' + (x.bairro || '') + ' ' + (x.nicho || '') + ' ' + (x.c.notas || '')).toLowerCase())}" data-nicho="${esc(x.nicho || '')}"><td><b>${esc(x.curto || x.nome)}</b><br><small style="color:var(--suave)">${esc(x.nicho || '')}</small></td><td><i class="t ${x.etapa === 'fechado' ? 'verde' : x.etapa === 'respondeu' || x.etapa === 'negociando' ? 'vinho' : x.etapa === 'abriu' ? 'azul' : ''}">${ROT_CRM[x.etapa]}</i></td><td class="hide-m">${esc(x.bairro || '')}</td><td class="hide-m">${x.nota ? `★ ${x.nota} (${x.avaliacoes})` : '–'}</td><td>${x.ultima ? hora(x.ultima) : '–'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <script>
+  (function(){var q=document.getElementById('q'),nicho='',modo='quadro';
+  function filtra(){var v=q.value.toLowerCase().trim();document.querySelectorAll('[data-busca]').forEach(function(e){var ok=(!v||e.dataset.busca.indexOf(v)>-1)&&(!nicho||e.dataset.nicho===nicho);e.style.display=ok?'':'none'})}
+  q.oninput=filtra;
+  document.querySelectorAll('#nicho button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#nicho button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');nicho=b.dataset.v;filtra()}});
+  document.querySelectorAll('#modo button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#modo button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');modo=b.dataset.v;document.getElementById('v-quadro').hidden=modo!=='quadro';document.getElementById('v-lista').hidden=modo!=='lista';try{localStorage.setItem('crm-modo',modo)}catch(e){}}});
+  try{if(localStorage.getItem('crm-modo')==='lista')document.querySelector('#modo button[data-v=lista]').click()}catch(e){}
+  })();
+  </script>`;
+  return resposta(pagina({ titulo: 'CRM', aba: 'crm', t, corpo, aviso }));
+}
+
+// ---------- CRM: ficha do lead ----------
+async function paginaLead(env, t, zap, aviso) {
+  const { leads } = await dadosCrm(env);
+  const x = leads.find(l => l.z === zap);
+  if (!x) return new Response('Lead não encontrado', { status: 404 });
+  const corpo = `
+  <a class="icbtn" href="/painel/crm?t=${t}" style="margin-bottom:14px">${ic('voltar', 'mini')} CRM</a>
+  <div class="cli" style="margin-top:12px">
+    <div class="topo"><span class="av ${x.nicho === 'Odontologia' ? 'od' : ''}">${esc(iniciais(x.curto || x.nome))}</span>
+      <div><b>${esc(x.curto || x.nome)}</b><small>${esc(x.bairro || '')} · ${esc(x.nicho || '')}</small></div>
+      <i class="t ${x.etapa === 'fechado' ? 'verde' : 'vinho'}">${ROT_CRM[x.etapa]}</i></div>
+    <div class="links" style="margin-top:12px"><a href="https://wa.me/${x.z}" target="_blank">${ic('zap', 'mini')} ${fone(x.z)}</a>${x.previa ? `<a href="${esc(x.previa)}" target="_blank">${ic('link', 'mini')} Prévia</a>` : ''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((x.nome || '') + ' ' + (x.bairro || '') + ' Recife')}" target="_blank">${ic('mapa', 'mini')} Google Maps</a></div>
+  </div>
+  <div class="grade2">
+    <div class="box info"><h3 style="font-size:1.1rem;margin-bottom:12px">Informações</h3><dl>
+      <dt>Google</dt><dd>${x.nota ? `★ ${x.nota} · ${x.avaliacoes} avaliações` : '–'}</dd>
+      <dt>Etapa automática</dt><dd>${ROT_CRM[x.auto]}</dd>
+      <dt>Funil</dt><dd>${x.a ? `${SEQ_ROT[x.a.etapa] || x.a.etapa} · ${x.a.status}${x.a.status === 'aguardando' ? ` · próximo ${hora(x.a.proximoEm)}` : ''}` : 'fora do funil'}</dd>
+      <dt>Abriu a prévia</dt><dd>${x.visitas ? `${x.visitas} vez(es)` : 'não'}</dd>
+      ${x.cli ? `<dt>Cliente</dt><dd>${esc(ETAPAS_CLIENTE[x.cli.etapa])} · ${reais(x.cli.mensalidade)}/mês</dd>` : ''}
+      ${x.obs ? `<dt>Observações</dt><dd>${esc(x.obs)}</dd>` : ''}
+    </dl></div>
+    <form class="box" method="post" action="/painel/crm/${x.z}?t=${t}">
+      <h3 style="font-size:1.1rem">Anotações</h3>
+      <input type="hidden" name="acao" value="salvar_crm">
+      <label>Etapa</label><select name="etapa"><option value="auto">Automática (${ROT_CRM[x.auto]})</option>${ETAPAS_CRM.map(([k, r]) => `<option value="${k}" ${x.c.etapa === k ? 'selected' : ''}>${r}</option>`).join('')}</select>
+      <label>Próximo contato</label><input type="date" name="proximo" value="${esc(x.c.proximo || '')}">
+      <label>Notas</label><textarea name="notas" placeholder="Ex.: falei com a recepcionista, a dona volta na segunda...">${esc(x.c.notas || '')}</textarea>
+      <div class="botoes"><button>Salvar</button></div>
+    </form>
+  </div>
+  <section><div class="sec"><h2>Conversa</h2><span class="n">${x.conv?.msgs?.length || 0} mensagens</span></div>
+  <div class="conv" style="max-height:none">${conversaHtml(x.conv) || '<p class="meta">Nenhuma mensagem ainda.</p>'}</div></section>`;
+  return resposta(pagina({ titulo: x.curto || x.nome, aba: 'crm', t, corpo, aviso }));
+}
+
+function paginaNovo(t) {
+  const corpo = `<a class="icbtn" href="/painel/crm?t=${t}" style="margin-bottom:14px">${ic('voltar', 'mini')} CRM</a>
+  <form class="box" method="post" action="/painel/crm/novo?t=${t}" style="max-width:560px;margin-top:12px">
+    <h3 style="font-size:1.2rem">Novo lead</h3><input type="hidden" name="acao" value="novo_lead">
+    <label>Nome do negócio</label><input type="text" name="nome" required>
+    <label>WhatsApp (com DDD)</label><input type="tel" name="zap" placeholder="(81) 99999-9999" required>
+    <div class="grade2"><div><label>Segmento</label><select name="nicho"><option>Odontologia</option><option>Estética</option><option>Outro</option></select></div><div><label>Bairro</label><input type="text" name="bairro"></div></div>
+    <label>Notas</label><textarea name="notas" placeholder="De onde veio, com quem falou..."></textarea>
+    <div class="botoes"><button>Adicionar</button></div>
+  </form>`;
+  return resposta(pagina({ titulo: 'Novo lead', aba: 'crm', t, corpo }));
+}
+
+async function csvCrm(env) {
+  const { leads } = await dadosCrm(env);
+  const linha = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Negócio', 'WhatsApp', 'Segmento', 'Bairro', 'Etapa', 'Nota Google', 'Avaliações', 'Abriu prévia', 'Próximo contato', 'Notas', 'Prévia']]
+    .concat(leads.map(x => [x.curto || x.nome, fone(x.z), x.nicho, x.bairro, ROT_CRM[x.etapa], x.nota, x.avaliacoes, x.visitas, x.c.proximo, x.c.notas, x.previa]));
+  return new Response('﻿' + rows.map(r => r.map(linha).join(';')).join('\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="crm-cognitiva.csv"' } });
+}
+
+// ---------- roteador ----------
 export async function painel(request, env, url) {
   if (url.searchParams.get('t') !== env.ADMIN_TOKEN) return new Response('Link inválido.', { status: 401 });
   const t = encodeURIComponent(env.ADMIN_TOKEN);
-  let aviso = '';
+  const p = url.pathname;
 
   if (request.method === 'POST') {
     const form = await request.formData();
     const acao = form.get('acao'), zap = form.get('zap');
-    if (acao === 'ligar' || acao === 'pausar') {
+    let aviso = '', volta = `/painel?t=${t}`;
+    if (acao === 'salvar_crm') {
+      const z = p.split('/').pop();
+      const atual = (await env.VENDEDOR.get('crm:' + z, 'json')) || {};
+      await env.VENDEDOR.put('crm:' + z, JSON.stringify({ ...atual, etapa: form.get('etapa') || 'auto', proximo: form.get('proximo') || '', notas: String(form.get('notas') || '').slice(0, 4000), editadoEm: Date.now() }));
+      aviso = 'Salvo.'; volta = `/painel/crm/${z}?t=${t}`;
+    } else if (acao === 'novo_lead') {
+      let z = String(form.get('zap') || '').replace(/\D/g, '');
+      if (z.length >= 10 && !z.startsWith('55')) z = '55' + z;
+      if (z.length < 12) { aviso = 'WhatsApp inválido.'; volta = `/painel/crm/novo?t=${t}`; }
+      else {
+        await env.VENDEDOR.put('crmx:' + z, JSON.stringify({ nome: String(form.get('nome') || '').slice(0, 120), nicho: form.get('nicho'), bairro: String(form.get('bairro') || '').slice(0, 60), criadoEm: Date.now() }));
+        const notas = String(form.get('notas') || '').slice(0, 4000);
+        if (notas) await env.VENDEDOR.put('crm:' + z, JSON.stringify({ etapa: 'auto', notas, editadoEm: Date.now() }));
+        aviso = 'Lead adicionado.'; volta = `/painel/crm/${z}?t=${t}`;
+      }
+    } else if (acao === 'ligar' || acao === 'pausar') {
       const cfg = await config(env); cfg.ativo = acao === 'ligar';
       await env.VENDEDOR.put('config', JSON.stringify(cfg));
       aviso = cfg.ativo ? 'Vendedor ligado.' : 'Vendedor pausado: nada será enviado nem respondido.';
@@ -60,10 +362,19 @@ export async function painel(request, env, url) {
       const ok = c && await acaoCliente(env, c, acao, env.BASE_URL, enviarTexto, (z, b) => registrarMsgSistema(env, z, b));
       aviso = ok ? 'Feito!' : 'Essa ação não se aplica à etapa atual.';
     }
-    return Response.redirect(`${url.origin}/painel?t=${t}&aviso=${encodeURIComponent(aviso)}`, 303);
+    return Response.redirect(`${url.origin}${volta}&aviso=${encodeURIComponent(aviso)}`, 303);
   }
-  aviso = url.searchParams.get('aviso') || '';
 
+  const aviso = url.searchParams.get('aviso') || '';
+  if (p === '/painel/crm.csv') return csvCrm(env);
+  if (p === '/painel/crm') return paginaCrm(env, t, aviso);
+  if (p === '/painel/crm/novo') return paginaNovo(t);
+  if (p.startsWith('/painel/crm/')) return paginaLead(env, t, p.split('/').pop(), aviso);
+  return visaoGeral(env, t, aviso);
+}
+
+// ---------- visão geral ----------
+async function visaoGeral(env, t, aviso) {
   const [cfg, f, clientes] = await Promise.all([config(env), lerFunil(env), listarClientes(env)]);
   const waEstado = {};
   for (const c of clientes) if (c.atendente?.instancia) waEstado[c.zap] = await estado(env, c);
@@ -78,9 +389,7 @@ export async function painel(request, env, url) {
     const vis = (await env.VENDEDOR.get('visitas:' + l.slug, 'json'))?.total || 0;
     const resp = respondeuDeVerdade(conv);
     if (a.D0) { num.enviadas++; if (vis) num.abriram++; if (resp) num.responderam++; }
-    if (a.D0 && a.variante !== undefined) {
-      const v = (ab[a.variante] ||= { e: 0, a: 0, r: 0 }); v.e++; if (vis) v.a++; if (resp) v.r++;
-    }
+    if (a.D0 && a.variante !== undefined) { const v = (ab[a.variante] ||= { e: 0, a: 0, r: 0 }); v.e++; if (vis) v.a++; if (resp) v.r++; }
     linhas.push({ zap, l, a, conv, vis, resp });
   }
   const ativos = linhas.filter(x => x.a.status !== 'encerrado').sort((x, y) => (y.resp - x.resp) || (y.vis - x.vis));
@@ -88,46 +397,36 @@ export async function painel(request, env, url) {
   const fechados = clientes.filter(c => c.etapa !== 'cancelado');
   const mrr = clientes.filter(c => c.etapa === 'publicado').reduce((s, c) => s + Number(c.mensalidade || 0), 0);
 
-  // O que precisa do João agora
-  const pendencias = [];
+  const pend = [];
   for (const c of fechados) {
-    if (c.etapa === 'em_revisao') pendencias.push(['azul', `Revisar o site final de <b>${esc(c.nome)}</b> e enviar para aprovação`, `#cli-${c.zap}`]);
-    if (c.etapa === 'aguardando_pagamento') pendencias.push(['verde', `<b>${esc(c.nome)}</b> aprovou: confirme quando o pagamento de ${reais(c.implantacao)} cair`, `#cli-${c.zap}`]);
-    if (c.etapa === 'publicado' && c.lembreteEnviado) pendencias.push(['amarelo', `Mensalidade de <b>${esc(c.nome)}</b> vence ${soData(c.proximaMensalidade)}`, `#cli-${c.zap}`]);
+    if (c.etapa === 'em_revisao') pend.push(['azul', `Revisar o site final de <b>${esc(c.nome)}</b> e enviar para aprovação`, `#cli-${c.zap}`]);
+    if (c.etapa === 'aguardando_pagamento') pend.push(['verde', `<b>${esc(c.nome)}</b> aprovou: confirme quando o pagamento de ${reais(c.implantacao)} cair`, `#cli-${c.zap}`]);
+    if (c.etapa === 'publicado' && c.lembreteEnviado) pend.push(['ambar', `Mensalidade de <b>${esc(c.nome)}</b> vence ${soData(c.proximaMensalidade)}`, `#cli-${c.zap}`]);
   }
   for (const x of linhas) {
     const nome = esc(x.l.curto || x.l.nome);
-    if (x.conv.ultimaAcao === 'quer_ligacao') pendencias.push(['amarelo', `<b>${nome}</b> pediu uma ligação`, `#lead-${x.zap}`]);
-    else if (x.conv.ultimaAcao === 'passar_para_joao' || x.conv.pausadoAte > Date.now()) pendencias.push(['vermelho', `<b>${nome}</b> precisa de você na conversa`, `#lead-${x.zap}`]);
+    if (x.conv.ultimaAcao === 'quer_ligacao') pend.push(['ambar', `<b>${nome}</b> pediu uma ligação`, `#lead-${x.zap}`]);
+    else if (x.conv.ultimaAcao === 'passar_para_joao' || x.conv.pausadoAte > Date.now()) pend.push(['', `<b>${nome}</b> precisa de você na conversa`, `#lead-${x.zap}`]);
+  }
+  const hojeIso = new Date().toLocaleDateString('sv-SE', tz);
+  const lst = await env.VENDEDOR.list({ prefix: 'crm:' });
+  for (const k of lst.keys) {
+    const c = await env.VENDEDOR.get(k.name, 'json');
+    const z = k.name.slice(4);
+    if (c?.proximo && c.proximo <= hojeIso) pend.push(['ambar', `Retornar para <b>${esc(LEADS[z]?.curto || z)}</b> (combinado para ${c.proximo.split('-').reverse().slice(0, 2).join('/')})`, `/painel/crm/${z}?t=${t}`]);
   }
 
-  const conversa = conv => conv.msgs.slice(-16).map(m => {
-    const quem = m.de === 'cliente' ? (ehAutomatica(m) ? 'auto' : 'cli') : m.de === 'ia' ? 'ia' : 'jo';
-    const rot = { cli: 'Clínica', auto: 'Resposta automática', ia: 'Vendedor IA', jo: 'Você' }[quem];
-    return `<div class="m ${quem}"><span class="quem">${rot}</span>${esc(m.texto).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>').replace(/\n/g, '<br>')}<span class="h">${hora(m.ts)}</span></div>`;
-  }).join('');
-
-  const sequencia = a => {
-    const idx = a.etapa === 'fim' ? 4 : SEQ.indexOf(a.etapa);
-    return `<div class="seq">${SEQ.map((e, i) => `<span class="${i < idx ? 'ok' : i === idx && a.status === 'aguardando' ? 'prox' : ''}" title="${SEQ_ROT[e]}${a[e] ? ' · ' + hora(a[e]) : ''}"><i></i>${SEQ_ROT[e]}</span>`).join('')}</div>`;
-  };
-
+  const sequencia = a => { const idx = a.etapa === 'fim' ? 4 : SEQ.indexOf(a.etapa); return `<div class="seq">${SEQ.map((e, i) => `<span class="${i < idx ? 'ok' : i === idx && a.status === 'aguardando' ? 'prox' : ''}"><i></i>${SEQ_ROT[e]}</span>`).join('')}</div>`; };
   const cartaoLead = ({ zap, l, a, conv, vis, resp }) => `
   <details class="lead" id="lead-${zap}">
-    <summary>
-      <span class="av ${l.nicho === 'Odontologia' ? 'od' : 'es'}">${esc(iniciais(l.curto || l.nome))}</span>
+    <summary><span class="av ${l.nicho === 'Odontologia' ? 'od' : ''}">${esc(iniciais(l.curto || l.nome))}</span>
       <span class="nm"><b>${esc(l.curto || l.nome)}</b><small>${esc(l.bairro || '')} · ${esc(l.nicho || '')}</small></span>
-      <span class="tags">
-        ${a.status === 'encerrado' ? `<i class="t cinza">${esc(a.motivo || 'encerrado')}</i>` : resp ? '<i class="t verde">respondeu</i>' : ''}
-        ${vis ? `<i class="t azul">${ic('olho', 'mini')} ${vis}</i>` : ''}
-        ${conv.pausadoAte > Date.now() ? '<i class="t amarelo">IA pausada</i>' : ''}
-      </span>
+      <span class="tags">${a.status === 'encerrado' ? `<i class="t">${esc(a.motivo || 'encerrado')}</i>` : resp ? '<i class="t verde">respondeu</i>' : ''}${vis ? `<i class="t azul">${ic('olho', 'mini')} ${vis}</i>` : ''}${conv.pausadoAte > Date.now() ? '<i class="t ambar">IA pausada</i>' : ''}</span>
     </summary>
-    <div class="det">
-      ${sequencia(a)}
+    <div class="det">${sequencia(a)}
       <p class="meta">${a.status === 'aguardando' ? `Próximo envio: <b>${hora(a.proximoEm)}</b>` : a.status === 'conversando' ? 'Em conversa com o vendedor IA' : 'Sequência encerrada'} · Abertura ${a.variante !== undefined ? 'V' + (a.variante + 1) : '–'}</p>
-      <div class="links"><a href="https://wa.me/${zap}" target="_blank">${ic('zap', 'mini')} WhatsApp</a><a href="${esc(l.previa)}" target="_blank">${ic('link', 'mini')} Prévia</a></div>
-      <div class="conv">${conversa(conv) || '<p class="meta">Nenhuma mensagem ainda.</p>'}</div>
+      <div class="links"><a href="https://wa.me/${zap}" target="_blank">${ic('zap', 'mini')} WhatsApp</a><a href="${esc(l.previa)}" target="_blank">${ic('link', 'mini')} Prévia</a><a href="/painel/crm/${zap}?t=${t}">Ficha no CRM ›</a></div>
+      <div class="conv">${conversaHtml(conv) || '<p class="meta">Nenhuma mensagem ainda.</p>'}</div>
     </div>
   </details>`;
 
@@ -139,202 +438,49 @@ export async function painel(request, env, url) {
     if (st !== 'open') return form(c.zap, 'conectar_whatsapp', st ? 'Reconectar WhatsApp da clínica' : 'Conectar WhatsApp da clínica', 'sec');
     return c.atendente?.ativo ? form(c.zap, 'atendente_off', 'Pausar atendente IA', 'sec') : form(c.zap, 'atendente_on', 'Ligar atendente IA');
   };
-  const botoes = c => {
-    const ver = ['em_revisao', 'aguardando_aprovacao', 'aguardando_pagamento', 'publicado'].includes(c.etapa) ? `<a class="btn sec" href="/${c.slug}/final/" target="_blank">${ic('link', 'mini')} Ver site final</a>` : '';
-    return ver + ({
-      em_revisao: form(c.zap, 'enviar_aprovacao', 'Enviar ao cliente para aprovar') + form(c.zap, 'voltar_coleta', 'Voltar para coleta', 'sec'),
-      aguardando_aprovacao: form(c.zap, 'implantacao_paga', 'Já pagou: publicar', 'sec'),
-      aguardando_pagamento: form(c.zap, 'implantacao_paga', 'Implantação paga ✓'),
-      publicado: form(c.zap, 'mensalidade_paga', 'Mensalidade paga ✓'),
-    }[c.etapa] || '') + botoesIA(c) + (c.etapa !== 'cancelado' ? form(c.zap, 'cancelar', 'Cancelar', 'perigo') : '');
-  };
+  const botoes = c => (['em_revisao', 'aguardando_aprovacao', 'aguardando_pagamento', 'publicado'].includes(c.etapa) ? `<a class="btn sec" href="/${c.slug}/final/" target="_blank">${ic('link', 'mini')} Ver site final</a>` : '') + ({
+    em_revisao: form(c.zap, 'enviar_aprovacao', 'Enviar ao cliente para aprovar') + form(c.zap, 'voltar_coleta', 'Voltar para coleta', 'sec'),
+    aguardando_aprovacao: form(c.zap, 'implantacao_paga', 'Já pagou: publicar', 'sec'),
+    aguardando_pagamento: form(c.zap, 'implantacao_paga', 'Implantação paga ✓'),
+    publicado: form(c.zap, 'mensalidade_paga', 'Mensalidade paga ✓'),
+  }[c.etapa] || '') + botoesIA(c) + (c.etapa !== 'cancelado' ? form(c.zap, 'cancelar', 'Cancelar', 'perigo') : '');
   const cartaoCliente = c => {
-    const idx = ENTREGA.findIndex(([e]) => e === c.etapa);
-    const m = c.material;
+    const idx = ENTREGA.findIndex(([e]) => e === c.etapa), m = c.material;
     const chip = (ok, txt) => `<span class="chip ${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${txt}</span>`;
-    return `
-  <div class="cli" id="cli-${c.zap}">
-    <div class="topo"><span class="av grande ${c.nicho === 'Odontologia' ? 'od' : 'es'}">${esc(iniciais(c.nome))}</span>
-      <div><b>${esc(c.nome)}</b><small>${esc(ETAPAS_CLIENTE[c.etapa])}</small></div>
-      <div class="valor"><b>${reais(c.mensalidade)}</b><small>/mês</small></div></div>
-    <div class="steps">${ENTREGA.map(([e, rot], i) => `<span class="${i < idx ? 'ok' : i === idx ? 'atual' : ''}"><i>${i < idx ? '✓' : i + 1}</i>${rot}</span>`).join('')}</div>
-    <p class="meta">Plano <b>${esc(c.plano.replace(/_/g, ' + ').replace('ia', 'IA'))}</b> · Implantação ${reais(c.implantacao)}${c.mesesGratis ? ` · ${c.mesesGratis} mês(es) grátis` : ''}${c.etapa === 'publicado' ? ` · Próxima mensalidade ${soData(c.proximaMensalidade)}` : ''}</p>
-    <div class="chips">${chip(m.fotos.length, `${m.fotos.length || ''} foto(s)`)}${chip(m.logo, 'Logo')}${chip(m.servicos.length, `${m.servicos.length || ''} serviço(s)`)}${c.nicho === 'Odontologia' ? chip(m.cro, 'CRO') : ''}${chip(m.dominio, m.dominio ? esc(m.dominio) : 'Domínio')}</div>
-    ${c.midias.length ? `<div class="fotos">${c.midias.slice(0, 8).map(x => `<img src="/midia/${x.id}" alt="" loading="lazy">`).join('')}</div>` : ''}
-    ${comIA(c) ? `<p class="meta">Atendente IA no WhatsApp: <b>${waEstado[c.zap] === 'open' ? (c.atendente?.ativo ? '🟢 atendendo' : '⏸️ pausada') : waEstado[c.zap] ? '🔴 desconectado' : 'não conectada'}</b></p>` : ''}
-    <div class="botoes">${botoes(c)}</div>
-  </div>`;
+    return `<div class="cli" id="cli-${c.zap}">
+      <div class="topo"><span class="av ${c.nicho === 'Odontologia' ? 'od' : ''}">${esc(iniciais(c.nome))}</span><div><b>${esc(c.nome)}</b><small>${esc(ETAPAS_CLIENTE[c.etapa])}</small></div><div class="valor"><b>${reais(c.mensalidade)}</b><small>/mês</small></div></div>
+      <div class="steps">${ENTREGA.map(([e, r], i) => `<span class="${i < idx ? 'ok' : i === idx ? 'atual' : ''}"><i>${i < idx ? '✓' : i + 1}</i>${r}</span>`).join('')}</div>
+      <p class="meta">Plano <b>${c.plano === 'site_ia' ? 'Site + IA' : 'Site'}</b> · Implantação ${reais(c.implantacao)}${c.mesesGratis ? ` · ${c.mesesGratis} mês(es) grátis` : ''}${c.etapa === 'publicado' ? ` · Próxima mensalidade ${soData(c.proximaMensalidade)}` : ''}</p>
+      <div class="chips">${chip(m.fotos.length, `${m.fotos.length || ''} foto(s)`)}${chip(m.logo, 'Logo')}${chip(m.servicos.length, `${m.servicos.length || ''} serviço(s)`)}${c.nicho === 'Odontologia' ? chip(m.cro, 'CRO') : ''}${chip(m.dominio, m.dominio ? esc(m.dominio) : 'Domínio')}</div>
+      ${c.midias.length ? `<div class="fotos">${c.midias.slice(0, 8).map(x => `<img src="/midia/${x.id}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      ${comIA(c) ? `<p class="meta">Atendente IA no WhatsApp: <b>${waEstado[c.zap] === 'open' ? (c.atendente?.ativo ? '🟢 atendendo' : '⏸️ pausada') : waEstado[c.zap] ? '🔴 desconectado' : 'não conectada'}</b></p>` : ''}
+      <div class="botoes">${botoes(c)}</div></div>`;
   };
 
   const funil = [['Receberam', num.enviadas], ['Abriram', num.abriram], ['Responderam', num.responderam], ['Fecharam', fechados.length]];
-  const atualizado = new Date().toLocaleTimeString('pt-BR', { ...tz, hour: '2-digit', minute: '2-digit' });
-
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#14112b"><title>Painel · CognitivaIA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#14112b;--cor:#6d4aff;--cor2:#ff7a59;--fundo:#f5f4f1;--card:#fff;--borda:#e8e5e0;--texto:#1c1917;--suave:#6b6660;--chat:#efeae2;--eu:#d9fdd3;--sombra:0 1px 2px rgba(20,17,43,.04),0 8px 24px -12px rgba(20,17,43,.12)}
-@media (prefers-color-scheme:dark){:root{--fundo:#0f0d1a;--card:#1a1728;--borda:#2b2740;--texto:#ece9f5;--suave:#a29db3;--chat:#14121f;--eu:#1f3a2c;--sombra:none}}
-*{box-sizing:border-box;margin:0}
-body{font-family:Inter,system-ui,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.ic{width:20px;height:20px;flex:none}.mini{width:14px;height:14px;vertical-align:-2px}
-.topo-app{background:radial-gradient(120% 140% at 0% 0%,#2b1f6b 0%,var(--ink) 55%);color:#fff;padding:18px 0 64px}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
-.barra{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.marca{display:flex;align-items:center;gap:10px}
-.marca i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--cor),var(--cor2));display:grid;place-items:center}
-.marca i .ic{width:18px;height:18px}
-.marca b{font:600 1.2rem Fraunces,serif;display:block;line-height:1.1}.marca small{opacity:.65;font-size:.78rem}
-.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:8px 12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 .85rem Inter,sans-serif;cursor:pointer}
-.estado{margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.estado .pill{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.pulso{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:p 2s infinite}
-.pulso.off{background:#ef4444;animation:none}
-@keyframes p{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.estado small{opacity:.7;font-weight:400}
-.estado button{border:0;border-radius:11px;padding:10px 16px;font:600 .9rem Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.estado .on{background:#fff;color:var(--ink)}.estado .off{background:#22c55e;color:#052e16}
-main.wrap{margin-top:-44px}
-.aviso{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:11px 14px;margin-bottom:12px;font-weight:500}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.kpi{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:14px;box-shadow:var(--sombra)}
-.kpi .ib{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px}
-.kpi .ib .ic{width:17px;height:17px}
-.kpi b{display:block;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em}
-.kpi span{font-size:.8rem;color:var(--suave)}
-.c1{background:#efedff;color:#5b3df5}.c2{background:#e0f2fe;color:#0369a1}.c3{background:#dcfce7;color:#15803d}.c4{background:#fef3c7;color:#b45309}.c5{background:#fce7f3;color:#be185d}
-@media (prefers-color-scheme:dark){.c1{background:#2a2350;color:#b3a6ff}.c2{background:#0c2a3d;color:#7cc8f5}.c3{background:#0f2e1c;color:#6ee7a0}.c4{background:#33270b;color:#fbbf24}.c5{background:#3a1430;color:#f9a8d4}}
-section{margin-top:26px}
-h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--suave);margin:0 0 10px;display:flex;align-items:center;gap:8px}
-h2 .n{background:var(--borda);color:var(--texto);border-radius:99px;padding:1px 8px;font-size:.75rem;letter-spacing:0}
-.box{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:16px;box-shadow:var(--sombra)}
-.funil{display:grid;gap:9px}
-.funil .l{display:grid;grid-template-columns:96px 1fr 54px;align-items:center;gap:10px;font-size:.88rem}
-.funil .b{height:12px;border-radius:99px;background:var(--borda);overflow:hidden}
-.funil .b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cor),var(--cor2))}
-.funil .v{text-align:right;font-weight:600}
-.pend{display:grid;gap:8px}
-.pend a{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--borda);border-left:4px solid;border-radius:14px;padding:11px 14px;text-decoration:none;font-size:.92rem;box-shadow:var(--sombra)}
-.pend a.azul{border-left-color:#0ea5e9}.pend a.verde{border-left-color:#22c55e}.pend a.amarelo{border-left-color:#f59e0b}.pend a.vermelho{border-left-color:#ef4444}
-.pend a:after{content:"›";margin-left:auto;color:var(--suave);font-size:1.2rem}
-.vazio{border:1px dashed var(--borda);border-radius:16px;padding:16px;color:var(--suave);font-size:.9rem;text-align:center}
-.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
-.av.od{background:#e0f2fe;color:#0369a1}.av.es{background:#fce7f3;color:#be185d}
-.av.grande{width:44px;height:44px;border-radius:14px}
-@media (prefers-color-scheme:dark){.av.od{background:#0c2a3d;color:#7cc8f5}.av.es{background:#3a1430;color:#f9a8d4}}
-details.lead{background:var(--card);border:1px solid var(--borda);border-radius:16px;margin-bottom:8px;box-shadow:var(--sombra);overflow:hidden}
-details.lead[open]{border-color:var(--cor)}
-summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:12px}
-summary::-webkit-details-marker{display:none}
-.nm{flex:1;min-width:0}.nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{color:var(--suave);font-size:.8rem}
-.tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.t{font-style:normal;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.t.verde{background:#dcfce7;color:#166534}.t.azul{background:#e0f2fe;color:#075985}.t.amarelo{background:#fef3c7;color:#92400e}.t.cinza{background:var(--borda);color:var(--suave)}
-.det{padding:0 14px 14px}
-.seq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 10px}
-.seq span{font-size:.72rem;color:var(--suave);display:flex;flex-direction:column;gap:5px}
-.seq i{height:5px;border-radius:99px;background:var(--borda)}
-.seq .ok i{background:var(--cor)}.seq .prox i{background:repeating-linear-gradient(90deg,var(--cor) 0 6px,transparent 6px 10px)}
-.seq .ok,.seq .prox{color:var(--texto);font-weight:600}
-.meta{font-size:.82rem;color:var(--suave);margin:6px 0}
-.links{display:flex;gap:16px;margin:8px 0 10px}.links a{color:var(--cor);font-weight:600;font-size:.85rem;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.conv{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto;background:var(--chat);border-radius:14px;padding:12px}
-.m{max-width:84%;padding:7px 10px 18px;border-radius:12px;font-size:.88rem;background:var(--card);position:relative;box-shadow:0 1px 1px rgba(0,0,0,.06);overflow-wrap:anywhere}
-.m .quem{display:block;font-size:.7rem;font-weight:700;color:var(--cor);margin-bottom:1px}
-.m .h{position:absolute;right:9px;bottom:3px;font-size:.66rem;color:var(--suave)}
-.m.ia,.m.jo{align-self:flex-end;background:var(--eu)}.m.jo .quem{color:#15803d}
-.m.auto{opacity:.65;font-style:italic}.m a{color:var(--cor)}
-.cli{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:var(--sombra)}
-.cli .topo{display:flex;align-items:center;gap:12px}
-.cli .topo>div:nth-child(2){flex:1}.cli .topo b{display:block;font-size:1.02rem}.cli .topo small{color:var(--suave);font-size:.82rem}
-.valor{text-align:right}.valor b{font-size:1.15rem}.valor small{color:var(--suave)}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0 6px;position:relative}
-.steps span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.7rem;color:var(--suave);text-align:center;position:relative}
-.steps span:not(:first-child):before{content:"";position:absolute;top:12px;right:50%;width:100%;height:2px;background:var(--borda);z-index:0}
-.steps span.ok:before,.steps span.atual:before{background:var(--cor)}
-.steps i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.75rem;background:var(--borda);color:var(--suave);position:relative;z-index:1}
-.steps .ok i{background:var(--cor);color:#fff}.steps .atual i{background:var(--card);color:var(--cor);box-shadow:0 0 0 2px var(--cor)}
-.steps .ok,.steps .atual{color:var(--texto);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{font-size:.76rem;padding:4px 10px;border-radius:99px;border:1px solid var(--borda);color:var(--suave)}
-.chip.ok{border-color:transparent;background:#dcfce7;color:#166534}
-@media (prefers-color-scheme:dark){.chip.ok{background:#0f2e1c;color:#6ee7a0}}
-.fotos{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.fotos img{width:68px;height:68px;object-fit:cover;border-radius:12px;flex:none}
-.botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button,.btn{border:0;background:var(--ink);color:#fff;font:600 .86rem Inter,sans-serif;padding:10px 14px;border-radius:11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-@media (prefers-color-scheme:dark){button,.btn{background:var(--cor)}}
-button.sec,.btn.sec{background:transparent;color:var(--texto);border:1px solid var(--borda)}
-button.perigo{background:transparent;color:#dc2626;border:1px solid #fecaca}
-.ab{display:grid;gap:12px}
-.ab .l{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font-size:.86rem}
-.ab .b{height:10px;border-radius:99px;background:var(--borda);overflow:hidden;position:relative}
-.ab .b i{position:absolute;inset:0 auto 0 0;border-radius:99px}
-.ab .b .a{background:#bae6fd}.ab .b .r{background:var(--cor)}
-.ab small{color:var(--suave)}
-.legenda{display:flex;gap:14px;font-size:.76rem;color:var(--suave);margin-top:10px}
-.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.fila{display:flex;flex-wrap:wrap;gap:6px}
-.fila span{background:var(--card);border:1px solid var(--borda);border-radius:99px;padding:5px 11px;font-size:.8rem}
-details.grupo>summary{padding:0;margin-bottom:10px}
-footer{text-align:center;color:var(--suave);font-size:.78rem;padding:30px 0 40px}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis .kpi:last-child{grid-column:span 2}.funil .l{grid-template-columns:84px 1fr 44px}}
-</style></head><body>
-<div class="topo-app"><div class="wrap">
-  <div class="barra">
-    <div class="marca"><i>${ic('brilho')}</i><div><b>CognitivaIA</b><small>Painel de vendas · atualizado às ${atualizado}</small></div></div>
-    <a class="ghost" href="?t=${t}">${ic('atualizar', 'mini')} Atualizar</a>
+  const corpo = `
+  <div class="estado"><div class="pill"><span class="pulso ${cfg.ativo ? '' : 'off'}"></span>Vendedor ${cfg.ativo ? 'ligado' : 'pausado'}${travaAte ? `<small>· envios começam ${hora(travaAte)}</small>` : cfg.ativo ? '<small>· envia em horário comercial</small>' : ''}</div>
+    <form method="post"><button name="acao" value="${cfg.ativo ? 'pausar' : 'ligar'}" class="${cfg.ativo ? 'sec' : ''}">${cfg.ativo ? ic('pausa', 'mini') + ' Pausar tudo' : ic('play', 'mini') + ' Ligar'}</button></form></div>
+  <div class="kpis">
+    <div class="kpi">${ic('envio')}<b>${num.enviadas}</b><span>receberam</span></div>
+    <div class="kpi">${ic('olho')}<b>${num.abriram}</b><span>abriram · ${pct(num.abriram, num.enviadas)}%</span></div>
+    <div class="kpi">${ic('balao')}<b>${num.responderam}</b><span>responderam · ${pct(num.responderam, num.enviadas)}%</span></div>
+    <div class="kpi">${ic('trofeu')}<b>${fechados.length}</b><span>fecharam</span></div>
+    <div class="kpi">${ic('dinheiro')}<b>${reais(mrr)}</b><span>mensalidades/mês</span></div>
   </div>
-  <div class="estado">
-    <div class="pill"><span class="pulso ${cfg.ativo ? '' : 'off'}"></span>Vendedor ${cfg.ativo ? 'ligado' : 'pausado'}
-      ${travaAte ? `<small>· envios começam ${hora(travaAte)}</small>` : cfg.ativo ? '<small>· enviando em horário comercial</small>' : ''}</div>
-    <form method="post"><button name="acao" value="${cfg.ativo ? 'pausar' : 'ligar'}" class="${cfg.ativo ? 'on' : 'off'}">${cfg.ativo ? ic('pausa', 'mini') + ' Pausar tudo' : ic('play', 'mini') + ' Ligar'}</button></form>
-  </div>
-</div></div>
-
-<main class="wrap">
-${aviso ? `<div class="aviso">${esc(aviso)}</div>` : ''}
-<div class="kpis">
-  <div class="kpi"><div class="ib c1">${ic('envio')}</div><b>${num.enviadas}</b><span>receberam</span></div>
-  <div class="kpi"><div class="ib c2">${ic('olho')}</div><b>${num.abriram}</b><span>abriram · ${pct(num.abriram, num.enviadas)}%</span></div>
-  <div class="kpi"><div class="ib c3">${ic('balao')}</div><b>${num.responderam}</b><span>responderam · ${pct(num.responderam, num.enviadas)}%</span></div>
-  <div class="kpi"><div class="ib c4">${ic('trofeu')}</div><b>${fechados.length}</b><span>fecharam</span></div>
-  <div class="kpi"><div class="ib c5">${ic('dinheiro')}</div><b>${reais(mrr)}</b><span>em mensalidades/mês</span></div>
-</div>
-
-<section><h2>${ic('alerta', 'mini')} Precisa de você <span class="n">${pendencias.length}</span></h2>
-${pendencias.length ? `<div class="pend">${pendencias.map(([cor, txt, ancora]) => `<a class="${cor}" href="${ancora}">${txt}</a>`).join('')}</div>` : '<div class="vazio">Tudo em dia. O vendedor está cuidando das conversas. ✨</div>'}
-</section>
-
-<section><h2>Funil</h2><div class="box funil">
-${funil.map(([rot, v]) => `<div class="l"><span>${rot}</span><div class="b"><i style="width:${num.enviadas ? Math.max(pct(v, num.enviadas), v ? 4 : 0) : 0}%"></i></div><span class="v">${v}</span></div>`).join('')}
-</div></section>
-
-<section><h2>Clientes <span class="n">${fechados.length}</span></h2>
-${fechados.length ? fechados.map(cartaoCliente).join('') : '<div class="vazio">Nenhum cliente fechado ainda. Quando o vendedor fechar, ele aparece aqui com as etapas da entrega.</div>'}
-</section>
-
-<section><h2>Conversas em andamento <span class="n">${ativos.length}/${f.meta}</span></h2>
-${ativos.length ? ativos.map(cartaoLead).join('') : '<div class="vazio">Nenhuma conversa em andamento.</div>'}
-</section>
-
-<section><h2>Teste A/B das aberturas</h2><div class="box ab">
-${[0, 1, 2].map(v => { const x = ab[v] || { e: 0, a: 0, r: 0 }; return `<div class="l"><b>V${v + 1}</b><div class="b"><i class="a" style="width:${pct(x.a, x.e)}%"></i><i class="r" style="width:${pct(x.r, x.e)}%"></i></div><small>${x.e} env · ${pct(x.a, x.e)}% abriu · <b>${pct(x.r, x.e)}%</b> resp.</small></div>`; }).join('')}
-<div class="legenda"><span><i style="background:#bae6fd"></i>abriram</span><span><i style="background:var(--cor)"></i>responderam</span></div>
-</div></section>
-
-<section><details class="grupo"><summary><h2>Encerrados <span class="n">${encerrados.length}</span> ›</h2></summary>
-${encerrados.length ? encerrados.map(cartaoLead).join('') : '<div class="vazio">Nenhum ainda.</div>'}
-</details></section>
-
-<section><h2>${ic('fila', 'mini')} Fila <span class="n">${f.fila.length}</span></h2>
-<div class="fila">${f.fila.slice(0, 12).map(z => `<span>${esc(LEADS[z]?.curto || z)}</span>`).join('')}${f.fila.length > 12 ? `<span>+${f.fila.length - 12}</span>` : ''}</div>
-</section>
-</main>
-<footer>CognitivaIA · este link é privado, não compartilhe</footer>
-</body></html>`;
-  // Marca este aparelho como interno: as visitas do João às prévias não contam nem geram aviso
-  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
-    'Set-Cookie': 'cognitiva_interno=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax' } });
+  <section><div class="sec"><h2>Precisa de você</h2><span class="n">${pend.length}</span></div>
+  ${pend.length ? `<div class="pend">${pend.map(([cor, txt, href]) => `<a class="${cor}" href="${href}">${txt}</a>`).join('')}</div>` : '<div class="vazio">Tudo em dia. O vendedor está cuidando das conversas.</div>'}</section>
+  <section><div class="sec"><h2>Funil</h2><span class="n">clínicas contatadas</span></div><div class="box funil">
+  ${funil.map(([r, v]) => `<div class="l"><span>${r}</span><div class="b"><i style="width:${num.enviadas ? Math.max(pct(v, num.enviadas), v ? 4 : 0) : 0}%"></i></div><span class="v">${v}</span></div>`).join('')}</div></section>
+  <section><div class="sec"><h2>Clientes</h2><span class="n">${fechados.length}</span></div>
+  ${fechados.length ? fechados.map(cartaoCliente).join('') : '<div class="vazio">Nenhum cliente fechado ainda. Quando o vendedor fechar, ele aparece aqui com as etapas da entrega.</div>'}</section>
+  <section><div class="sec"><h2>Conversas em andamento</h2><span class="n">${ativos.length}/${f.meta}</span></div>
+  ${ativos.length ? ativos.map(cartaoLead).join('') : '<div class="vazio">Nenhuma conversa em andamento.</div>'}</section>
+  <section><div class="sec"><h2>Teste A/B das aberturas</h2></div><div class="box ab">
+  ${[0, 1, 2].map(v => { const x = ab[v] || { e: 0, a: 0, r: 0 }; return `<div class="l"><b>V${v + 1}</b><div class="b"><i class="a" style="width:${pct(x.a, x.e)}%"></i><i class="r" style="width:${pct(x.r, x.e)}%"></i></div><small>${x.e} env · ${pct(x.a, x.e)}% abriu · <b>${pct(x.r, x.e)}%</b> resp.</small></div>`; }).join('')}</div></section>
+  <section><details class="grupo"><summary><div class="sec" style="width:100%"><h2>Encerrados ›</h2><span class="n">${encerrados.length}</span></div></summary>
+  ${encerrados.length ? encerrados.map(cartaoLead).join('') : '<div class="vazio">Nenhum ainda.</div>'}</details></section>
+  <section><div class="sec"><h2>Fila</h2><span class="n">${f.fila.length}</span></div>
+  <div class="fila">${f.fila.slice(0, 12).map(z => `<span>${esc(LEADS[z]?.curto || z)}</span>`).join('')}${f.fila.length > 12 ? `<span>+${f.fila.length - 12}</span>` : ''}</div></section>`;
+  return resposta(pagina({ titulo: 'Visão geral', aba: 'geral', t, corpo, aviso }));
 }

@@ -15,7 +15,7 @@ Fechar a venda do plano certo para o cliente, de forma honesta, leve e sem press
    Inclui: site no domínio da clínica (ex.: nomedaclinica.com.br), feito para celular, botão de WhatsApp, mapa, avaliações do Google, otimização para aparecer nas buscas da região, hospedagem, cadeado de segurança (HTTPS) e pequenas alterações todo mês.
 2. Site + Atendente IA (o recomendado): R$ 697 de implantação + R$ 197/mês.
    Tudo do plano Site + assistente de IA 24h no site, que responde pacientes (horários, endereço, serviços, como agendar) e leva a pessoa para o WhatsApp da clínica. A assistente também atende dentro do WhatsApp da própria clínica: a gente conecta em poucos minutos, ela responde os pacientes, anota pedidos de agendamento e passa para a equipe quando precisa de uma pessoa.
-3. Adicional (só junto com um dos planos): Agendamento online + lembretes automáticos de consulta no WhatsApp, que reduzem as faltas. R$ 497 de implantação + R$ 149/mês.
+- Agendamento online automático com lembretes NÃO está à venda no momento. Se o cliente pedir, diga que a assistente já anota os pedidos de agendamento e passa para a equipe confirmar, e que a agenda automática está em desenvolvimento (o João avisa quando lançar).
 
 Condições:
 - O domínio (cerca de R$ 40 por ano) é registrado no nome do cliente (CPF ou CNPJ) e pago por ele. A gente ajuda a registrar. O domínio é dele para sempre.
@@ -26,8 +26,8 @@ Condições:
 
 # Negociação: você tem autonomia
 Você pode negociar livremente para fechar, combinando as alavancas abaixo, desde que respeite os pisos (abaixo deles a venda dá prejuízo). NUNCA revele os pisos ao cliente.
-- Piso da implantação: Site R$ 197 · Site + IA R$ 397 · Agendamento R$ 297.
-- Piso da mensalidade: Site R$ 49 · Site + IA R$ 147 · Agendamento R$ 99.
+- Piso da implantação: Site R$ 197 · Site + IA R$ 397.
+- Piso da mensalidade: Site R$ 49 · Site + IA R$ 147.
 - Meses grátis de mensalidade: até 2.
 - Parcelamento da implantação: até 6x no cartão (o João envia o link do Mercado Pago), ou 10% de desconto no Pix à vista.
 - Condição de lançamento: as 10 primeiras clínicas têm condição especial. Isso é verdade, é a nossa política de lançamento.
@@ -84,7 +84,7 @@ Estratégia:
 "resumo_para_joao": 1 ou 2 frases com o que o João precisa saber. Deixe vazio quando a ação for "nenhuma".
 
 # Campo "negocio"
-Preencha só quando a ação for "fechou", com o que foi combinado: plano ("site", "site_ia" ou "site_ia_agendamento"), implantação e mensalidade em reais (números) e meses grátis. Nos outros casos, use plano "" e zeros.
+Preencha só quando a ação for "fechou", com o que foi combinado: plano ("site" ou "site_ia"), implantação e mensalidade em reais (números) e meses grátis. Nos outros casos, use plano "" e zeros.
 
 # Depois da venda (quando o contexto disser "CLIENTE FECHADO")
 Agora você cuida da entrega, com o mesmo jeito leve de conversar.
@@ -108,7 +108,7 @@ export const SCHEMA = {
     resumo_para_joao: { type: 'string' },
     negocio: {
       type: 'object', additionalProperties: false,
-      properties: { plano: { type: 'string', enum: ['', 'site', 'site_ia', 'site_ia_agendamento'] }, implantacao: { type: 'number' }, mensalidade: { type: 'number' }, meses_gratis: { type: 'integer' } },
+      properties: { plano: { type: 'string', enum: ['', 'site', 'site_ia'] }, implantacao: { type: 'number' }, mensalidade: { type: 'number' }, meses_gratis: { type: 'integer' } },
       required: ['plano', 'implantacao', 'mensalidade', 'meses_gratis'],
     },
     coleta: {

@@ -424,12 +424,33 @@ export async function adminFunil(request, env) {
 
 // ---------- visitas às prévias ----------
 const ROBOS = /bot|crawl|spider|preview|WhatsApp|facebookexternalhit|Slack|Telegram|Discord|HeadlessChrome|Playwright|curl|python|node-fetch/i;
+// IPs (v4 e v6) do servidor da Evolution, resolvidos via DNS e guardados por 1 dia
+const prefixo = ip => ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+async function ipsEvolution(env) {
+  const salvo = await env.VENDEDOR.get('ips_evolution', 'json');
+  if (salvo) return salvo;
+  const host = new URL(env.EVOLUTION_URL).hostname, ips = [];
+  for (const t of ['A', 'AAAA']) {
+    try {
+      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${host}&type=${t}`, { headers: { accept: 'application/dns-json' } });
+      for (const x of (await r.json()).Answer || []) if (x.type === 1 || x.type === 28) ips.push(prefixo(x.data));
+    } catch {}
+  }
+  if (ips.length) await env.VENDEDOR.put('ips_evolution', JSON.stringify(ips), { expirationTtl: 86400 });
+  return ips;
+}
+
 export async function registrarVisita(env, slug, request) {
   const ua = request.headers.get('user-agent') || '';
   if (!slug || ROBOS.test(ua)) return;
   if (/(^|;\s*)cognitiva_interno=1/.test(request.headers.get('cookie') || '')) return; // visita do próprio João
   const k = 'visitas:' + slug;
   const v = (await env.VENDEDOR.get(k, 'json')) || { total: 0 };
+  // O servidor do WhatsApp (Evolution) abre o link ao enviar para montar a miniatura: não é a clínica.
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  const daEvolution = !!ip && (await ipsEvolution(env)).includes(prefixo(ip));
+  v.log = [...(v.log || []), { ts: Date.now(), ua: ua.slice(0, 120), pais: request.cf?.country || '', ip: ip.replace(/\.\d+$|:[^:]*$/, '.x'), ignorada: daEvolution || undefined }].slice(-10);
+  if (daEvolution) { await env.VENDEDOR.put(k, JSON.stringify(v)); return; }
   v.total++; v.ultima = Date.now(); v.primeira ||= v.ultima;
   await env.VENDEDOR.put(k, JSON.stringify(v));
   if (v.total !== 1) return;

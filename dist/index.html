@@ -3,229 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CognitivaIA · Inteligência Artificial com rigor corporativo</title>
-<meta name="description" content="Engenharia de IA para empresas: automação de processos, documentos complexos, agentes autônomos e software sob medida. Recife, PE.">
-<meta name="theme-color" content="#881337">
-<meta property="og:title" content="CognitivaIA · Inteligência Artificial com rigor corporativo">
-<meta property="og:description" content="Não vendemos mágica. Construímos engenharia de processos com IA: auditável, mensurável e operada pelo seu time.">
+<title>CognitivaAI · Software e inteligência artificial para empresas</title>
+<meta name="description" content="A CognitivaAI desenvolve software sob medida, automações e agentes de inteligência artificial para empresas e organizações. Recife, PE.">
+<meta name="theme-color" content="#0e1116">
+<meta property="og:title" content="CognitivaAI · Software e inteligência artificial para empresas">
+<meta property="og:description" content="Software sob medida, automações e agentes de IA para empresas e organizações.">
 <meta property="og:locale" content="pt_BR">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20x%3D'4'%20y%3D'4'%20width%3D'52'%20height%3D'52'%20rx%3D'3'%20fill%3D'white'%20stroke%3D'%23171717'%20stroke-width%3D'4'%2F%3E%3Ctext%20x%3D'30'%20y%3D'44'%20font-family%3D'Georgia%2Cserif'%20font-size%3D'34'%20fill%3D'%23171717'%20text-anchor%3D'middle'%3EC%3C%2Ftext%3E%3Crect%20x%3D'48'%20y%3D'48'%20width%3D'14'%20height%3D'14'%20rx%3D'2'%20fill%3D'%23881337'%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'8'%20fill%3D'%230e1116'%2F%3E%3Cpath%20d%3D'M10%2021.5%2016%2010.5l6%2011M10%2021.5h12'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.55'%2F%3E%3Ccircle%20cx%3D'16'%20cy%3D'10.5'%20r%3D'2.6'%20fill%3D'%234c7dff'%2F%3E%3Ccircle%20cx%3D'10'%20cy%3D'21.5'%20r%3D'2.6'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'22'%20cy%3D'21.5'%20r%3D'2.6'%20fill%3D'%23fff'%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--preto:#171717;--texto:#262626;--suave:#525252;--fraco:#737373;--linha:#e5e5e5;--fundo:#fff;--off:#fafafa;--vinho:#881337;--vinho-esc:#6b0f2b;--vinho-cl:#a8264a}
+:root{--ink:#0e1116;--ink2:#1a1f29;--texto:#14171c;--suave:#5b616b;--fundo:#f7f7f5;--card:#fff;--borda:#e6e6e2;--azul:#2f5bff;--azul2:#4c7dff;--azulc:#eef2ff;--sombra:0 1px 2px rgba(14,17,22,.04),0 12px 32px -16px rgba(14,17,22,.18)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{font-family:Manrope,system-ui,sans-serif;color:var(--texto);background:var(--fundo);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.02em;color:var(--preto)}
-em{font-style:italic;color:var(--vinho)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--texto);background:var(--fundo);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;letter-spacing:-.025em;font-weight:600;color:var(--ink)}
 a{color:inherit}
-.ic{width:20px;height:20px;flex:none}.mini{width:15px;height:15px;flex:none}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
-.eyebrow{font:500 .7rem "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--vinho);display:inline-flex;align-items:center;gap:12px}
-.eyebrow:before{content:"";width:28px;height:1px;background:currentColor}
-.logo-mark{position:relative;display:inline-grid;place-items:center;border:1.5px solid var(--preto);border-radius:2px;font-family:"Source Serif 4",serif;color:var(--preto);line-height:1;flex:none}
-.logo-mark i{position:absolute;right:-4px;bottom:-4px;width:9px;height:9px;background:var(--vinho);border-radius:1px}
-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--linha)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:500 1.45rem "Source Serif 4",serif;color:var(--preto);letter-spacing:-.02em}
-nav{display:flex;gap:34px}nav a{color:var(--suave);text-decoration:none;font-size:.9rem}nav a:hover{color:var(--preto)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--vinho);color:#fff;text-decoration:none;padding:15px 26px;border-radius:2px;font-weight:600;font-size:.92rem;border:1px solid var(--vinho);transition:background .15s;cursor:pointer}
-.btn:hover{background:var(--vinho-esc)}
-.btn.contorno{background:transparent;color:var(--preto);border-color:var(--preto)}.btn.contorno:hover{background:var(--preto);color:#fff}
-.btn.branco{background:#fff;color:var(--vinho);border-color:#fff}.btn.branco:hover{background:#f5f5f5}
-.btn.linha-branca{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}.btn.linha-branca:hover{border-color:#fff}
-.btn.peq{padding:11px 18px;font-size:.84rem}
-section{padding:110px 0}
-.rule{border-color:var(--linha)}
-.tit{display:grid;grid-template-columns:7fr 4fr;gap:40px;align-items:end;margin-bottom:64px}
-.tit h2{font-size:clamp(2.3rem,4.6vw,3.7rem);margin-top:22px}
-.tit p{color:var(--suave);font-size:1rem}
-.vinho-sec{background:var(--vinho);color:#fff;position:relative;overflow:hidden}
-.vinho-sec:before{content:"";position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
-.vinho-sec>*{position:relative}
-.vinho-sec h2,.vinho-sec h3{color:#fff}.vinho-sec .eyebrow{color:rgba(255,255,255,.75)}.vinho-sec em{color:#ffd9e3}
-footer{border-top:1px solid var(--linha);padding:64px 0 32px;font-size:.92rem;color:var(--suave)}
-footer .cols{display:grid;grid-template-columns:5fr 2fr 2fr 3fr;gap:32px;margin-bottom:48px}
-footer h4{font:500 .68rem "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--fraco);margin-bottom:14px}
-footer a{display:block;text-decoration:none;color:var(--texto);margin-bottom:8px}footer a:hover{color:var(--vinho)}
-footer .base{border-top:1px solid var(--linha);padding-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--fraco)}
-.rev{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease}.rev.on{opacity:1;transform:none}
+.ic{width:22px;height:22px;flex:none}.mini{width:16px;height:16px;flex:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--azul)}
+header{position:sticky;top:0;z-index:30;background:rgba(14,17,22,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+header.claro{background:rgba(247,247,245,.85);border-bottom-color:var(--borda)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:600 1.12rem "Inter Tight",sans-serif;letter-spacing:-.01em}
+.logo svg{color:#fff;--logo-fg:#0e1116}
+.logo span b{color:var(--azul2);font-weight:600}
+header.claro .logo{color:var(--ink)}header.claro .logo svg{color:var(--ink);--logo-fg:#fff}
+nav{display:flex;gap:30px}nav a{color:#a8aeb8;text-decoration:none;font-size:.93rem;font-weight:500}nav a:hover{color:#fff}
+header.claro nav a{color:var(--suave)}header.claro nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--azul);color:#fff;text-decoration:none;padding:14px 24px;border-radius:10px;font-weight:600;font-size:.97rem;transition:background .15s,transform .15s;border:0;cursor:pointer}
+.btn:hover{background:#2049e8}
+.btn.contorno{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.22)}.btn.contorno:hover{background:rgba(255,255,255,.06)}
+.btn.contorno.esc{color:var(--ink);border-color:var(--borda)}.btn.contorno.esc:hover{background:#fff}
+.btn.peq{padding:9px 16px;font-size:.88rem}
+.escuro{background:var(--ink);color:#c9ced6}
+.escuro h1,.escuro h2,.escuro h3{color:#fff}
+.grade{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
+section{padding:100px 0}
+.tit{max-width:720px;margin-bottom:52px}
+.tit.centro{margin-left:auto;margin-right:auto;text-align:center}
+.tit h2{font-size:clamp(2rem,4vw,3rem);margin:14px 0 14px}
+.tit p{color:var(--suave);font-size:1.08rem}
+.escuro .tit p{color:#a8aeb8}
+footer{background:var(--ink);color:#8b919b;padding:56px 0 40px;font-size:.9rem}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;margin-bottom:36px}
+footer h4{font:500 .74rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#c9ced6;margin-bottom:12px}
+footer a{color:#c9ced6;text-decoration:none;display:block;margin-bottom:6px}footer a:hover{color:#fff}
+footer .base{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rev{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}.rev.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none}}
-@media (max-width:900px){nav{display:none}section{padding:72px 0}.tit{grid-template-columns:1fr;gap:16px;margin-bottom:40px}footer .cols{grid-template-columns:1fr 1fr}.wrap{padding:0 20px}.logo{font-size:1.25rem}}
+@media (max-width:900px){nav{display:none}section{padding:68px 0}footer .cols{grid-template-columns:1fr}.wrap{padding:0 18px}}
 
-.hero{padding:96px 0 104px;border-bottom:1px solid var(--linha)}
-.hero h1{font-size:clamp(3rem,8vw,6.6rem);line-height:.98;letter-spacing:-.035em;margin-top:34px;max-width:14ch}
-.hero .grid{display:grid;grid-template-columns:6fr 5fr;gap:56px;margin-top:64px;align-items:start}
-.hero p.sub{font-size:1.15rem;color:var(--suave);max-width:52ch}
-.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
-.posic{border-left:1px solid var(--linha);padding-left:40px}
-.posic blockquote{font:400 1.45rem/1.42 "Source Serif 4",serif;color:var(--preto);margin-top:16px}
-.posic .fatos{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--linha)}
-.posic .fatos b{display:block;font:500 2.6rem/1 "Source Serif 4",serif;color:var(--vinho)}
-.posic .fatos span{font:500 .66rem "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--fraco);display:block;margin-top:8px}
-.dores{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
-.dor .n{font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--fraco);display:flex;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--linha)}
-.dor h3{font-size:1.75rem;margin:20px 0 12px}.dor p{color:var(--suave);font-size:.97rem}
-.disc{border-top:1px solid var(--linha)}
-.d{display:grid;grid-template-columns:2fr 6fr 4fr;gap:40px;padding:52px 0;border-bottom:1px solid var(--linha)}
-.d .num{font:500 3.4rem/1 "Source Serif 4",serif;color:var(--preto)}
-.d .ib{width:42px;height:42px;border:1px solid var(--linha);display:grid;place-items:center;color:var(--vinho);border-radius:2px;margin-top:22px}
-.d h3{font-size:clamp(1.7rem,2.6vw,2.2rem)}
-.d .lead{font-size:1.12rem;color:var(--texto);margin-top:12px}
-.d .det{color:var(--suave);margin-top:16px;font-size:.97rem;max-width:58ch}
-.d ul{list-style:none;padding:0 0 0 32px;border-left:1px solid var(--linha);display:grid;gap:14px;align-content:start}
-.d li{display:flex;gap:12px;font-size:.95rem;color:var(--texto)}
-.d li:before{content:"";width:12px;height:1px;background:var(--vinho);margin-top:12px;flex:none}
-.d ul .eyebrow{color:var(--fraco);margin-bottom:6px}.d ul .eyebrow:before{display:none}
-.met{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--preto)}
-.met div{padding:28px 28px 0 0}
-.met .n{font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--vinho)}
-.met h3{font-size:1.6rem;margin:14px 0 10px}.met p{color:var(--suave);font-size:.95rem}
-.eng{display:grid;grid-template-columns:5fr 6fr;gap:64px}
-.eng h2{font-size:clamp(2.3rem,4.6vw,3.6rem);margin-top:22px}
-.eng p.intro{color:var(--suave);font-size:1.05rem}
-.princ{display:grid;grid-template-columns:1fr 1fr;gap:36px 32px;margin-top:40px}
-.princ div{padding-top:18px;border-top:1px solid #d4d4d4}
-.princ h3{font-size:1.35rem;margin-bottom:6px}.princ p{color:var(--suave);font-size:.94rem}
-.clin{display:grid;grid-template-columns:6fr 5fr;gap:48px;align-items:center;border:1px solid var(--linha);padding:56px}
-.clin h2{font-size:clamp(2rem,3.6vw,2.9rem);margin:20px 0 14px}.clin p{color:var(--suave)}
-.clin ul{list-style:none;padding:0;margin:24px 0 32px;display:grid;gap:10px}
-.clin li{display:flex;gap:12px}.clin li:before{content:"";width:12px;height:1px;background:var(--vinho);margin-top:12px;flex:none}
-.chat{background:var(--off);border:1px solid var(--linha);padding:24px;display:flex;flex-direction:column;gap:10px;font-size:.92rem}
-.chat small{font:500 .66rem "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco)}
-.chat span{max-width:84%;padding:10px 14px;border-radius:2px}
-.chat .p{align-self:flex-end;background:var(--vinho);color:#fff}.chat .r{align-self:flex-start;background:#fff;border:1px solid var(--linha)}
-.cta{display:grid;grid-template-columns:7fr 4fr;gap:56px;align-items:center}
-.cta h2{font-size:clamp(2.6rem,6vw,4.8rem);line-height:1;margin-top:24px}
-.cta p{color:rgba(255,255,255,.85);margin-top:24px;max-width:56ch;font-size:1.04rem}
-.cta .acoes{margin-top:36px}
-.comp{border-left:1px solid rgba(255,255,255,.25);padding-left:40px}
-.comp ul{list-style:none;padding:0;margin-top:18px;display:grid;gap:16px;font:400 1.2rem/1.35 "Source Serif 4",serif}
-.comp li span{display:block;font:500 .7rem "JetBrains Mono",monospace;letter-spacing:.18em;color:rgba(255,255,255,.6);margin-bottom:2px}
-.socios{display:grid;gap:10px;margin-top:28px}
-.socios a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-size:.95rem}
-.socios a .ic{opacity:.8}
+.hero{padding:110px 0 120px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 75% 30%,rgba(47,91,255,.22),transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,5.4vw,4.4rem);margin:20px 0 22px}
+.hero h1 span{color:#8fa8ff}
+.hero p.sub{font-size:1.15rem;color:#a8aeb8;max-width:46ch}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.console{background:#141922;border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);overflow:hidden;font-size:.9rem}
+.console .bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.console .bar i{width:10px;height:10px;border-radius:50%;background:#2a303b}
+.console .bar span{margin-left:8px;font:500 .74rem "JetBrains Mono",monospace;color:#7a818c}
+.passo-f{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.05);align-items:flex-start;opacity:0;animation:entra .5s forwards}
+.passo-f .n{width:30px;height:30px;border-radius:8px;background:rgba(47,91,255,.14);color:#8fa8ff;display:grid;place-items:center;flex:none}
+.passo-f .n .ic{width:16px;height:16px}
+.passo-f b{color:#e8ebf0;display:block;font-weight:500}
+.passo-f small{color:#7a818c;font-size:.8rem}
+.passo-f .ok{margin-left:auto;font:500 .7rem "JetBrains Mono",monospace;color:#4ade80;white-space:nowrap}
+.passo-f:nth-child(2){animation-delay:.3s}.passo-f:nth-child(3){animation-delay:1s}.passo-f:nth-child(4){animation-delay:1.7s}.passo-f:nth-child(5){animation-delay:2.4s}
+@keyframes entra{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.passo-f{animation:none;opacity:1}}
+.console .rod{padding:10px 16px;font:500 .72rem "JetBrains Mono",monospace;color:#7a818c;background:rgba(255,255,255,.02);display:flex;justify-content:space-between}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--borda);border-left:1px solid var(--borda)}
+.cel{padding:34px 30px;border-right:1px solid var(--borda);border-bottom:1px solid var(--borda);background:var(--card);transition:background .2s}
+.cel:hover{background:#fbfbfa}
+.cel .ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--borda);display:grid;place-items:center;color:var(--azul);margin-bottom:22px}
+.cel h3{font-size:1.2rem;margin-bottom:8px}.cel p{color:var(--suave);font-size:.96rem}
+.setores{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.setor{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:26px}
+.setor .ic{color:var(--azul);margin-bottom:16px}
+.setor h3{font-size:1.08rem;margin-bottom:6px}.setor p{color:var(--suave);font-size:.92rem}
+.passos{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.1)}
+.passo{padding:30px 26px 6px 0}
+.passo .mono{color:#8fa8ff;display:block;margin-bottom:16px}
+.passo h3{font-size:1.25rem;margin-bottom:8px}.passo p{color:#a8aeb8;font-size:.95rem}
+.princ{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pr{display:flex;gap:18px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:26px}
+.pr .ic{color:var(--azul);margin-top:3px}.pr h3{font-size:1.1rem;margin-bottom:6px}.pr p{color:var(--suave);font-size:.95rem}
+.linha{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:44px;box-shadow:var(--sombra)}
+.linha h2{font-size:clamp(1.7rem,3vw,2.3rem);margin:12px 0 12px}.linha p{color:var(--suave)}
+.linha ul{list-style:none;padding:0;display:grid;gap:10px;margin:20px 0 28px}
+.linha li{display:flex;gap:10px;color:var(--texto)}.linha li .mini{color:var(--azul);margin-top:4px}
+.linha .vis{background:var(--ink);border-radius:14px;padding:22px;color:#c9ced6;font-size:.9rem;display:flex;flex-direction:column;gap:10px}
+.linha .vis span{max-width:85%;padding:9px 13px;border-radius:12px}
+.linha .vis .p{align-self:flex-end;background:#2f5bff;color:#fff}.linha .vis .r{align-self:flex-start;background:#1f2530}
+.linha .vis small{font:500 .7rem "JetBrains Mono",monospace;color:#7a818c}
+.contato{text-align:center}
+.contato h2{font-size:clamp(2.1rem,4.4vw,3.4rem);margin:16px auto 18px;max-width:18ch}
+.contato p{color:#a8aeb8;max-width:52ch;margin:0 auto 34px;font-size:1.08rem}
 @media (max-width:900px){
-  .hero{padding:56px 0 64px}.hero .grid,.eng,.clin,.cta{grid-template-columns:1fr;gap:40px}
-  .posic,.comp{border-left:0;padding-left:0;border-top:1px solid var(--linha);padding-top:32px}.comp{border-top-color:rgba(255,255,255,.25)}
-  .dores,.met{grid-template-columns:1fr;gap:36px}.met div{padding-right:0}
-  .d{grid-template-columns:1fr;gap:18px;padding:40px 0}.d ul{padding-left:0;border-left:0}
-  .princ{grid-template-columns:1fr}.clin{padding:28px 22px}
+  .hero{padding:64px 0 72px}.hero .wrap,.linha{grid-template-columns:1fr}
+  .grid3,.setores,.passos,.princ{grid-template-columns:1fr}
+  .setores{gap:10px}.passo{padding:24px 0 6px}
+  .linha{padding:28px 22px}
   .acoes .btn{flex:1 1 100%}
 }
+@media (min-width:901px) and (max-width:1080px){.grid3,.setores{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="logo" href="/"><span class="logo-mark" style="width:34px;height:34px;font-size:17px;">C<i></i></span>CognitivaIA</a>
-  <nav><a href="/#solucoes">Soluções</a><a href="/#metodo">Método</a><a href="/clinicas/">Clínicas</a><a href="/#contato">Contato</a></nav>
-  <a class="btn peq" href="/#contato">Agendar diagnóstico</a>
+<header class=""><div class="wrap">
+  <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 21.5 16 10.5l6 11" fill="none" stroke="var(--logo-fg,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M10 21.5h12" stroke="var(--logo-fg,#fff)" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><circle cx="16" cy="10.5" r="2.6" fill="#4c7dff"/><circle cx="10" cy="21.5" r="2.6" fill="var(--logo-fg,#fff)"/><circle cx="22" cy="21.5" r="2.6" fill="var(--logo-fg,#fff)"/></svg><span>Cognitiva<b>AI</b></span></a>
+  <nav><a href="/#solucoes">Soluções</a><a href="/#como">Como trabalhamos</a><a href="/clinicas/">Clínicas</a><a href="/#contato">Contato</a></nav>
+  <a class="btn peq" href="https://wa.me/5581984359787?text=Ol%C3%A1%2C%20Jo%C3%A3o!%20Vim%20pelo%20site%20da%20CognitivaAI%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Fale conosco</a>
 </div></header>
 <main>
-<section class="hero"><div class="wrap">
-  <span class="eyebrow rev">Engenharia de IA · B2B</span>
-  <h1 class="rev">Inteligência Artificial com <em>rigor corporativo</em>.</h1>
-  <div class="grid">
-    <div class="rev">
-      <p class="sub">Não vendemos mágica. Construímos engenharia de processos: agentes autônomos, extração de dados, automação operacional e software sob medida, tudo auditável e operado pelo seu time.</p>
-      <div class="acoes">
-        <a class="btn" href="#contato">Agendar diagnóstico <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-        <a class="btn contorno" href="#solucoes">Conhecer soluções</a>
-      </div>
-    </div>
-    <div class="posic rev">
-      <span class="eyebrow">Posicionamento</span>
-      <blockquote>A maturidade da IA empresarial não está no modelo escolhido, mas na disciplina com que ele se integra ao processo, ao dado e à decisão.</blockquote>
-      <div class="fatos"><div><b>14 dias</b><span>de diagnóstico técnico</span></div><div><b>0</b><span>caixa-preta: tudo auditável</span></div></div>
+<section class="hero escuro grade"><div class="wrap">
+  <div>
+    <span class="mono" style="color:#8fa8ff">Software · Automação · Inteligência Artificial</span>
+    <h1>Tecnologia que faz a sua empresa <span>operar melhor</span>.</h1>
+    <p class="sub">A CognitivaAI desenvolve software sob medida, automações e agentes de inteligência artificial que reduzem trabalho manual, conectam seus dados e aceleram decisões.</p>
+    <div class="acoes">
+      <a class="btn" href="https://wa.me/5581984359787?text=Ol%C3%A1%2C%20Jo%C3%A3o!%20Vim%20pelo%20site%20da%20CognitivaAI%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Fale com a gente <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      <a class="btn contorno" href="#solucoes">Conheça as soluções</a>
     </div>
   </div>
+  <div class="console" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i><span>exemplo de fluxo automatizado</span></div>
+    <div class="passo-f"><span class="n"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div><b>Mensagem de cliente recebida</b><small>WhatsApp · "Quero um orçamento para 3 unidades"</small></div><span class="ok">● 0,0s</span></div>
+    <div class="passo-f"><span class="n"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></span><div><b>Agente de IA entende o pedido</b><small>classifica, extrai produto e quantidade</small></div><span class="ok">✓ 1,4s</span></div>
+    <div class="passo-f"><span class="n"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span><div><b>Consulta estoque e tabela de preços</b><small>integração com o ERP</small></div><span class="ok">✓ 2,1s</span></div>
+    <div class="passo-f"><span class="n"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></svg></span><div><b>Proposta gerada e enviada</b><small>registro no CRM e aviso ao vendedor</small></div><span class="ok">✓ 3,0s</span></div>
+    <div class="rod"><span>sem intervenção manual</span><span>auditável</span></div>
+  </div>
+</div></section>
+
+<section id="solucoes"><div class="wrap">
+  <div class="tit rev"><span class="mono">Soluções</span><h2>Do diagnóstico ao sistema em produção</h2><p>Projetamos, construímos e mantemos tecnologia que resolve problemas reais da operação.</p></div>
+  <div class="grid3"><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div><h3>Software sob medida</h3><p>Sistemas web, portais e aplicações desenhados para o seu processo, e não o contrário. Do levantamento à operação.</p></div><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></svg></div><h3>Automação de processos com IA</h3><p>Tarefas repetitivas viram fluxos automáticos: leitura de documentos, triagem, cadastros, relatórios e notificações.</p></div><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></div><h3>Agentes de IA</h3><p>Assistentes que atendem, qualificam e resolvem no WhatsApp, no site ou em sistemas internos, com regras e supervisão humana.</p></div><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div><h3>Integrações e dados</h3><p>Conectamos ERPs, CRMs, planilhas e APIs para que a informação circule sozinha e vire painel de decisão.</p></div><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Produtos digitais</h3><p>Sites, portais do cliente e aplicativos com foco em conversão, desempenho e facilidade de manutenção.</p></div><div class="cel rev"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Consultoria em IA</h3><p>Diagnóstico de onde a IA gera retorno de verdade na sua operação e um plano prático para chegar lá.</p></div></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="tit rev"><span class="mono">Onde aplicamos</span><h2>Soluções para diferentes setores</h2><p>Exemplos do que a tecnologia certa resolve em cada tipo de operação.</p></div>
+  <div class="setores"><div class="setor rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><h3>Saúde</h3><p>Atendimento e agendamento automáticos, lembretes de consulta, triagem e organização de informações.</p></div><div class="setor rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-1 2.7 2.7 0 0 1-2 1 2.7 2.7 0 0 1-2-1 2.7 2.7 0 0 1-2 1 2.7 2.7 0 0 1-2-1 2.7 2.7 0 0 1-2 1 2 2 0 0 1-2-2z"/></svg><h3>Varejo e e-commerce</h3><p>Atendimento 24h, recuperação de vendas, catálogo inteligente e integração com estoque.</p></div><div class="setor rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><h3>Serviços e escritórios</h3><p>Captação e qualificação de clientes, propostas, contratos e rotinas administrativas no automático.</p></div><div class="setor rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1M12 18h1M7 18h1"/></svg><h3>Indústria e logística</h3><p>Integração entre sistemas, controle de produção, ordens de serviço e painéis operacionais.</p></div></div>
+</div></section>
+
+<section class="escuro grade" id="como"><div class="wrap">
+  <div class="tit rev"><span class="mono" style="color:#8fa8ff">Como trabalhamos</span><h2>Um processo claro, com entregas desde cedo</h2><p>Você acompanha cada etapa e vê a solução funcionando antes do fim do projeto.</p></div>
+  <div class="passos"><div class="passo rev"><span class="mono">01</span><h3>Diagnóstico</h3><p>Entendemos o processo, os dados e onde está o gargalo. Saímos com um escopo claro e mensurável.</p></div><div class="passo rev"><span class="mono">02</span><h3>Protótipo rápido</h3><p>Uma primeira versão funcionando em poucas semanas, para validar com quem usa no dia a dia.</p></div><div class="passo rev"><span class="mono">03</span><h3>Implantação</h3><p>Integração com seus sistemas, segurança, treinamento da equipe e acompanhamento da virada.</p></div><div class="passo rev"><span class="mono">04</span><h3>Evolução contínua</h3><p>Medimos o resultado e melhoramos sempre. A solução cresce junto com a empresa.</p></div></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="tit rev"><div><span class="eyebrow">Padrão observado</span><h2>O que trava sua operação raramente é o <em>modelo</em>.</h2></div><p>Na maioria dos casos, o problema antecede a tecnologia. É processo, é dado, é decisão. A IA entra depois, e entra bem.</p></div>
-  <div class="dores"><div class="dor rev"><div class="n"><span>01</span><span>Trabalho manual</span></div><h3>Trabalho manual</h3><p>Times seniores gastam semanas em tarefas de baixo valor: conferência, transcrição, reconciliação. O custo real não está na hora-homem; está na decisão que não foi tomada.</p></div><div class="dor rev"><div class="n"><span>02</span><span>Dados isolados</span></div><h3>Dados isolados</h3><p>A informação existe, mas mora em sistemas que não conversam. Relatórios chegam tarde demais para servir de base à decisão executiva.</p></div><div class="dor rev"><div class="n"><span>03</span><span>Ciclo lento</span></div><h3>Ciclo lento</h3><p>Mercados aceleram; o ciclo interno de aprovação não. Iniciativas de IA morrem na governança antes de tocar a operação.</p></div></div>
+  <div class="tit rev"><span class="mono">Princípios</span><h2>Como pensamos tecnologia</h2></div>
+  <div class="princ"><div class="pr rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><div><h3>Resultado mensurável</h3><p>Cada projeto começa com uma meta clara: horas economizadas, tempo de resposta, receita ou erro evitado.</p></div></div><div class="pr rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><div><h3>Segurança e LGPD</h3><p>Dados tratados com cuidado, acesso controlado e IA com limites definidos e supervisão humana.</p></div></div><div class="pr rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><div><h3>Entregas iterativas</h3><p>Nada de projetos de meses no escuro: você vê a solução funcionando cedo e acompanha cada etapa.</p></div></div><div class="pr rev"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><div><h3>Tecnologia atual</h3><p>Modelos de IA de última geração, nuvem e arquitetura moderna, escolhidos pelo que faz sentido para você.</p></div></div></div>
 </div></section>
 
-<section id="solucoes" style="padding-top:0"><div class="wrap">
-  <div class="tit rev"><div><span class="eyebrow">Soluções</span><h2>Quatro disciplinas. Um padrão de entrega.</h2></div><p>Cada linha de serviço segue o mesmo método de engenharia, com métricas definidas e governança documentada.</p></div>
-  <div class="disc"><div class="d rev">
-    <div><span class="num">01</span><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></svg></div></div>
-    <div><h3>Automação de Processos</h3><p class="lead">Processos administrativos ponta a ponta: desenhados, instrumentados e operados.</p><p class="det">Mapeamos o fluxo, identificamos o ponto de inflexão entre julgamento humano e decisão automatizada, e implantamos no seu próprio ambiente. Sem caixa-preta.</p></div>
-    <ul><li class="eyebrow" style="display:block">Aplicações</li><li>Conciliação fiscal e contábil</li><li>Onboarding de fornecedores</li><li>Roteamento de tickets críticos</li></ul>
-  </div><div class="d rev">
-    <div><span class="num">02</span><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg></div></div>
-    <div><h3>Documentos Complexos</h3><p class="lead">Extração estruturada de contratos, laudos, faturas e formulários longos.</p><p class="det">Pipeline auditável que combina visão, linguagem e regras de negócio. Cada campo extraído carrega origem, confiança e trilha para revisão humana quando relevante.</p></div>
-    <ul><li class="eyebrow" style="display:block">Aplicações</li><li>Contratos jurídicos extensos</li><li>Documentação técnica regulatória</li><li>Faturas e notas em volume</li></ul>
-  </div><div class="d rev">
-    <div><span class="num">03</span><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></div></div>
-    <div><h3>Agentes Autônomos</h3><p class="lead">Agentes com perímetro, política e responsabilidade definidos.</p><p class="det">Construímos o agente, sua política operacional e o painel de supervisão. O time interno mantém o controle; o agente faz o trabalho repetitivo de alta densidade cognitiva.</p></div>
-    <ul><li class="eyebrow" style="display:block">Aplicações</li><li>Triagem comercial qualificada</li><li>Atendimento no WhatsApp</li><li>Suporte interno e operações</li></ul>
-  </div><div class="d rev">
-    <div><span class="num">04</span><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div></div>
-    <div><h3>Software sob Medida</h3><p class="lead">Sistemas, integrações e painéis construídos para o seu processo.</p><p class="det">Quando a solução exige mais que automação, desenvolvemos o software: APIs, integrações entre ERPs e CRMs, portais e painéis de decisão.</p></div>
-    <ul><li class="eyebrow" style="display:block">Aplicações</li><li>Integração entre sistemas</li><li>Portais e aplicações web</li><li>Painéis executivos</li></ul>
-  </div></div>
-</div></section>
-
-<section id="metodo" style="padding-top:0"><div class="wrap">
-  <div class="tit rev"><div><span class="eyebrow">Método</span><h2>Do diagnóstico à operação.</h2></div><p>Sem proposta comercial antes do diagnóstico. Você sabe o que vai ser feito, como será medido e quem opera.</p></div>
-  <div class="met"><div class="rev"><span class="n">01</span><h3>Diagnóstico</h3><p>Quatorze dias para mapear o processo, qualificar o dado disponível e dimensionar o ganho realista.</p></div><div class="rev"><span class="n">02</span><h3>Desenho</h3><p>Definição de SLA, política operacional, métricas de sucesso e protocolo de fallback humano.</p></div><div class="rev"><span class="n">03</span><h3>Implantação</h3><p>Engenharia no ambiente do cliente. Sem dependência opaca de plataformas de terceiros.</p></div><div class="rev"><span class="n">04</span><h3>Operação</h3><p>Plantão técnico, revisão periódica com a diretoria e melhoria contínua documentada.</p></div></div>
-</div></section>
-
-<section style="background:var(--off);border-block:1px solid var(--linha)"><div class="wrap eng">
-  <div class="rev"><span class="eyebrow">Princípio</span><h2>Engenharia, não <em>demonstração</em>.</h2></div>
-  <div class="rev">
-    <p class="intro">Tratamos cada projeto como infraestrutura crítica desde o primeiro dia. O que entregamos é auditável, mensurável e, quando aplicável, reversível.</p>
-    <div class="princ"><div><h3>Auditável</h3><p>Cada decisão automatizada deixa rastro: o que foi feito, com qual dado e por quê.</p></div><div><h3>Mensurável</h3><p>Todo projeto nasce com métricas de sucesso definidas antes da primeira linha de código.</p></div><div><h3>Reversível</h3><p>Quando aplicável, a operação pode voltar ao fluxo humano sem ruptura.</p></div><div><h3>Seu</h3><p>A empresa cliente entende, opera e é dona do que foi construído.</p></div></div>
-  </div>
-</div></section>
-
-<section><div class="wrap"><div class="clin rev">
+<section style="padding-top:0"><div class="wrap"><div class="linha rev">
   <div>
-    <span class="eyebrow">Linha Clínicas</span>
-    <h2>Presença digital e atendimento com IA para clínicas.</h2>
-    <p>Uma solução pronta para clínicas e consultórios, construída sobre a nossa engenharia de agentes.</p>
-    <ul><li>Site profissional no domínio da clínica</li><li>Assistente de IA que responde pacientes 24h</li><li>Pedidos de agendamento anotados e repassados à equipe</li></ul>
-    <a class="btn contorno" href="/clinicas/">Conhecer a Linha Clínicas <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    <span class="mono">Linha Clínicas</span>
+    <h2>Presença digital e atendimento com IA para clínicas</h2>
+    <p>Uma solução pronta para clínicas e consultórios, construída sobre a nossa tecnologia de agentes de IA.</p>
+    <ul>
+      <li><svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Site profissional no domínio da clínica</li>
+      <li><svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Assistente de IA que responde pacientes 24h</li>
+      <li><svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Pedidos de agendamento anotados e repassados à equipe</li>
+    </ul>
+    <a class="btn" href="/clinicas/">Conhecer a Linha Clínicas <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
   </div>
-  <div class="chat" aria-hidden="true">
-    <small>Assistente da clínica · 23:41</small>
+  <div class="vis" aria-hidden="true">
+    <small>assistente da clínica · 23:41</small>
     <span class="p">Vocês atendem sábado?</span>
     <span class="r">Atendemos sim, das 8h às 12h. Quer que eu te ajude a marcar um horário?</span>
     <span class="p">Quero, de manhã</span>
   </div>
 </div></div></section>
 
-<section class="vinho-sec" id="contato"><div class="wrap cta">
-  <div class="rev">
-    <span class="eyebrow">Diagnóstico</span>
-    <h2>Traga o processo. Saímos com um <em>plano técnico</em>.</h2>
-    <p>Uma conversa com a nossa direção técnica: você descreve o gargalo e nós devolvemos uma leitura de viabilidade, complexidade e risco, por escrito.</p>
-    <div class="acoes">
-      <a class="btn branco" href="https://wa.me/5581984359787?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaIA%20e%20gostaria%20de%20agendar%20um%20diagn%C3%B3stico." target="_blank" rel="noopener">Agendar conversa <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-      <a class="btn linha-branca" href="#solucoes">Revisitar soluções</a>
-    </div>
-    <div class="socios"><a href="https://wa.me/5581984359787?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaIA%20e%20gostaria%20de%20agendar%20um%20diagn%C3%B3stico." target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> WhatsApp (81) 98435-9787</a><a href="https://wa.me/558199699667?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaIA%20e%20gostaria%20de%20agendar%20um%20diagn%C3%B3stico." target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> WhatsApp (81) 9969-9667</a></div>
-  </div>
-  <div class="comp rev">
-    <span class="eyebrow">Compromisso</span>
-    <ul>
-      <li><span>01</span>Sem proposta comercial sem diagnóstico.</li>
-      <li><span>02</span>Sem cobrança pela conversa inicial.</li>
-      <li><span>03</span>Sem promessa que a engenharia não sustente.</li>
-    </ul>
-  </div>
+<section class="escuro grade contato" id="contato"><div class="wrap rev">
+  <span class="mono" style="color:#8fa8ff">Contato</span>
+  <h2>Vamos conversar sobre o seu desafio</h2>
+  <p>Conte o que está travando a sua operação. A gente responde rápido e diz, com franqueza, se e como a tecnologia pode ajudar.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn" href="https://wa.me/5581984359787?text=Ol%C3%A1%2C%20Jo%C3%A3o!%20Vim%20pelo%20site%20da%20CognitivaAI%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">WhatsApp (81) 98435-9787 <svg class="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a><a class="btn contorno" href="https://wa.me/558199699667?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaAI%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">WhatsApp (81) 9969-9667</a></div>
 </div></section>
 </main>
 <footer><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="/" style="margin-bottom:18px"><span class="logo-mark" style="width:30px;height:30px;font-size:15px;">C<i></i></span>CognitivaIA</a><p style="max-width:36ch">Engenharia de IA aplicada à eficiência corporativa. Não vendemos mágica; entregamos sistemas que sua equipe consegue operar.</p></div>
-    <div><h4>Soluções</h4><a href="/#solucoes">Automação de processos</a><a href="/#solucoes">Documentos complexos</a><a href="/#solucoes">Agentes autônomos</a><a href="/clinicas/">Linha Clínicas</a></div>
-    <div><h4>Empresa</h4><a href="/#metodo">Método</a><a href="/#contato">Contato</a></div>
-    <div><h4>Contato</h4><a href="https://wa.me/5581984359787?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaIA." target="_blank" rel="noopener">WhatsApp (81) 98435-9787</a><a href="https://wa.me/558199699667?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaIA." target="_blank" rel="noopener">WhatsApp (81) 9969-9667</a><a href="/#contato">Recife · PE</a></div>
+    <div><a class="logo" href="/" style="margin-bottom:14px"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M10 21.5 16 10.5l6 11" fill="none" stroke="var(--logo-fg,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M10 21.5h12" stroke="var(--logo-fg,#fff)" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><circle cx="16" cy="10.5" r="2.6" fill="#4c7dff"/><circle cx="10" cy="21.5" r="2.6" fill="var(--logo-fg,#fff)"/><circle cx="22" cy="21.5" r="2.6" fill="var(--logo-fg,#fff)"/></svg><span>Cognitiva<b>AI</b></span></a><p>Software e inteligência artificial para empresas e organizações. Recife, Pernambuco.</p></div>
+    <div><h4>Soluções</h4><a href="/#solucoes">Software sob medida</a><a href="/#solucoes">Automação com IA</a><a href="/#solucoes">Agentes de IA</a><a href="/clinicas/">Linha Clínicas</a></div>
+    <div><h4>Contato</h4><a href="https://wa.me/5581984359787?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaAI." target="_blank" rel="noopener">WhatsApp (81) 98435-9787</a><a href="https://wa.me/558199699667?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20CognitivaAI." target="_blank" rel="noopener">WhatsApp (81) 9969-9667</a><a href="/#contato">Recife, PE</a></div>
   </div>
-  <div class="base"><span>© 2026 CognitivaIA</span><span>Recife · Pernambuco</span></div>
+  <div class="base"><span>© 2026 CognitivaAI</span><span>Feito em Recife</span></div>
 </div></footer>
 <script>(function(){var els=document.querySelectorAll('.rev');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});els.forEach(function(e){io.observe(e)})})();</script>
 </body>

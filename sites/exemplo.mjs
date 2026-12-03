@@ -1,4 +1,4 @@
-// Site de demonstração (clínica fictícia) exibido na página da CognitivaIA. Sem avaliações inventadas.
+// Site de demonstração (clínica fictícia) exibido na página da CognitivaAI. Sem avaliações inventadas.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { renderSite } from './template.mjs';
 
@@ -12,7 +12,7 @@ const d = {
 };
 mkdirSync(ROOT + 'dist/exemplo', { recursive: true });
 const html = renderSite(d, agencia, { previa: true })
-  .replace(/✨ Prévia criada pela <b>CognitivaIA<\/b> para Clínica Exemplo/, '✨ Site de <b>exemplo</b> feito pela CognitivaIA');
+  .replace(/✨ Prévia criada pela <b>CognitivaAI<\/b> para Clínica Exemplo/, '✨ Site de <b>exemplo</b> feito pela CognitivaAI');
 writeFileSync(ROOT + 'dist/exemplo/index.html', html);
 writeFileSync(ROOT + 'dist/exemplo/dados.json', JSON.stringify({
   nome: d.nome, nicho: d.nicho, bairro: d.bairro, endereco: 'Boa Viagem, Recife (clínica fictícia de demonstração)', telefone: '',

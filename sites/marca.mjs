@@ -85,14 +85,14 @@ footer .base{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display
 
 export const header = (claro = false) => `<header class="${claro ? 'claro' : ''}"><div class="wrap">
   <a class="logo" href="/">${LOGO_SVG(30)}<span>Cognitiva<b>AI</b></span></a>
-  <nav><a href="/#solucoes">Soluções</a><a href="/#como">Como trabalhamos</a><a href="/clinicas/">Clínicas</a><a href="/#contato">Contato</a></nav>
+  <nav><a href="/#solucoes">Soluções</a><a href="/#como">Como trabalhamos</a><a href="/#publicos">Para quem</a><a href="/#contato">Contato</a></nav>
   <a class="btn peq" href="${zap('Olá, João! Vim pelo site da CognitivaAI e gostaria de conversar sobre um projeto.')}" target="_blank" rel="noopener">Fale conosco</a>
 </div></header>`;
 
 export const footer = () => `<footer><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="/" style="margin-bottom:14px">${LOGO_SVG(28)}<span>Cognitiva<b>AI</b></span></a><p>Software e inteligência artificial para empresas e organizações. Recife, Pernambuco.</p></div>
-    <div><h4>Soluções</h4><a href="/#solucoes">Software sob medida</a><a href="/#solucoes">Automação com IA</a><a href="/#solucoes">Agentes de IA</a><a href="/clinicas/">Linha Clínicas</a></div>
+    <div><a class="logo" href="/" style="margin-bottom:14px">${LOGO_SVG(28)}<span>Cognitiva<b>AI</b></span></a><p>Software e inteligência artificial para empresas e organizações públicas. Recife, Pernambuco.</p></div>
+    <div><h4>Soluções</h4><a href="/#solucoes">Software sob medida</a><a href="/#solucoes">Automação com IA</a><a href="/#solucoes">Agentes de IA</a><a href="/#publicos">Setor público</a></div>
     <div><h4>Contato</h4><a href="${zap('Olá! Vim pelo site da CognitivaAI.')}" target="_blank" rel="noopener">WhatsApp ${SOCIOS[0].fone}</a><a href="${zap('Olá! Vim pelo site da CognitivaAI.', SOCIOS[1].zap)}" target="_blank" rel="noopener">WhatsApp ${SOCIOS[1].fone}</a><a href="/#contato">Recife, PE</a></div>
   </div>
   <div class="base"><span>© ${new Date().getFullYear()} CognitivaAI</span><span>Feito em Recife</span></div>

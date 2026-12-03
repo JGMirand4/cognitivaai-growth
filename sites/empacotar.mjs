@@ -11,7 +11,7 @@ for (const slug of readdirSync(ROOT + 'dist')) {
   if (existsSync(`${dir}/dados.json`)) dados[slug] = JSON.parse(readFileSync(`${dir}/dados.json`, 'utf8'));
 }
 // Leads do CRM que o vendedor IA pode atender (trava de segurança: só esses números)
-const BASE = 'https://cognitivaai-demos.cognitivaai-growth.workers.dev';
+const BASE = 'https://cognitiva.dev.br';
 const manifesto = JSON.parse(readFileSync(ROOT + 'dist/manifesto.json', 'utf8'));
 const previaPorZap = Object.fromEntries(Object.entries(manifesto).map(([slug, m]) => [m.whatsapp, `${BASE}/${slug}/`]));
 const slugPorZap = Object.fromEntries(Object.entries(manifesto).map(([slug, m]) => [m.whatsapp, slug]));

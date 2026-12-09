@@ -5,15 +5,25 @@ const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1400&q
 export const NICHOS = {
   Odontologia: {
     paletas: [
-      { cor: '#0f766e', clara: '#d5f5ef', escura: '#0b3f3a' },
-      { cor: '#1d4ed8', clara: '#dfe9ff', escura: '#172f6e' },
-      { cor: '#0e7490', clara: '#d3f3fa', escura: '#123f50' },
+      { cor: '#0f766e', clara: '#d9f3ee', escura: '#072b28', ouro: '#d4b483' },
+      { cor: '#2350c8', clara: '#e1e9ff', escura: '#0b1a3d', ouro: '#e2c08d' },
+      { cor: '#0e7490', clara: '#d6f1f7', escura: '#082a36', ouro: '#d9b88a' },
     ],
+    // [principal (hero), sobre, detalhe] — fotos ilustrativas
     imagens: [
-      [U('photo-1629909613654-28e377c37b09'), U('photo-1629909614456-6b1c5c94cecc')],
-      [U('photo-1643660526741-094639fbe53a'), U('photo-1629909615184-74f495363b67')],
-      [U('photo-1598256989800-fe5f95da9787'), U('photo-1643660527098-559f89e45a92')],
+      [U('photo-1629909613654-28e377c37b09'), U('photo-1777331903190-341a3dd0441b'), U('photo-1629909614456-6b1c5c94cecc')],
+      [U('photo-1704455306251-b4634215d98f'), U('photo-1663755489920-5e09f66d011a'), U('photo-1548382131-e0ebb1f0cdea')],
+      [U('photo-1643660526741-094639fbe53a'), U('photo-1606811842243-af7e16970c1f'), U('photo-1677026010083-78ec7f1b84ed')],
     ],
+    fotoCta: U('photo-1489278353717-f64c6ee8a4d2'),
+    fotosServicos: {
+      'Avaliação e limpeza': U('photo-1663755489920-5e09f66d011a'),
+      'Clareamento dental': U('photo-1677026010083-78ec7f1b84ed'),
+      'Implantes': U('photo-1657470179447-0f5aa16daa91'),
+      'Ortodontia e alinhadores': U('photo-1777793636393-a0fec488f3fb'),
+      'Lentes e facetas': U('photo-1548382131-e0ebb1f0cdea'),
+      'Urgência': U('photo-1777331903190-341a3dd0441b'),
+    },
     selo: 'Odontologia',
     titulo: b => `Seu sorriso em <em>boas mãos</em>, em ${b}.`,
     passos: [['Agende pelo WhatsApp', 'Escolha o melhor dia e horário direto com a nossa equipe.'], ['Avaliação completa', 'Conversa, exame clínico e todas as suas dúvidas esclarecidas.'], ['Plano sob medida', 'Você sai com um plano de tratamento claro, no seu ritmo.']],
@@ -37,15 +47,24 @@ export const NICHOS = {
   },
   'Estética': {
     paletas: [
-      { cor: '#9d4b5f', clara: '#f9e6eb', escura: '#4f1f2d' },
-      { cor: '#8a5a44', clara: '#f5e8df', escura: '#432a1e' },
-      { cor: '#5f7552', clara: '#e9efe3', escura: '#2f3c28' },
+      { cor: '#a0526a', clara: '#f8e8ec', escura: '#2e1219', ouro: '#d8b48a' },
+      { cor: '#94634a', clara: '#f5e9e0', escura: '#2a1a12', ouro: '#dcbf95' },
+      { cor: '#617a55', clara: '#ebf0e5', escura: '#1b2417', ouro: '#d2b98c' },
     ],
     imagens: [
-      [U('photo-1570172619644-dfd03ed5d881'), U('photo-1596740926849-2d473dee8d60')],
-      [U('photo-1552693673-1bf958298935'), U('photo-1683408640631-2c99fff964d7')],
-      [U('photo-1713085085470-fba013d67e65'), U('photo-1647004692483-c5d942fe1137')],
+      [U('photo-1570172619644-dfd03ed5d881'), U('photo-1761718210089-ba3bb5ccb54f'), U('photo-1611073615830-9f76902c10fe')],
+      [U('photo-1552693673-1bf958298935'), U('photo-1643684391140-c5056cfd3436'), U('photo-1616394584738-fc6e612e71b9')],
+      [U('photo-1647004692483-c5d942fe1137'), U('photo-1761718209835-c8586b7dcac0'), U('photo-1544161515-4ab6ce6db874')],
     ],
+    fotoCta: U('photo-1598901986949-f593ff2a31a6'),
+    fotosServicos: {
+      'Limpeza de pele': U('photo-1761718209708-9ab9ba1c7252'),
+      'Tratamentos faciais': U('photo-1570172619644-dfd03ed5d881'),
+      'Harmonização': U('photo-1567516364473-233c4b6fcfbe'),
+      'Drenagem linfática': U('photo-1519823551278-64ac92734fb1'),
+      'Depilação': U('photo-1602005106644-a2cd13870f56'),
+      'Protocolos corporais': U('photo-1544161515-4ab6ce6db874'),
+    },
     selo: 'Estética e bem-estar',
     titulo: b => `Cuidado, bem-estar e <em>autoestima</em>, em ${b}.`,
     passos: [['Agende pelo WhatsApp', 'Escolha o melhor dia e horário direto com a nossa equipe.'], ['Avaliação individual', 'Entendemos sua pele, sua rotina e o que você deseja.'], ['Protocolo personalizado', 'Um plano pensado para você, com acompanhamento de perto.']],

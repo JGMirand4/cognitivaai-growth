@@ -66,7 +66,7 @@ export const NICHOS = {
       'Protocolos corporais': U('photo-1544161515-4ab6ce6db874'),
     },
     selo: 'Estética e bem-estar',
-    titulo: b => `Cuidado, bem-estar e <em>autoestima</em>, em ${b}.`,
+    titulo: b => `Cuidado, <span style="white-space:nowrap">bem-estar</span> e <em>autoestima</em>, em ${b}.`,
     passos: [['Agende pelo WhatsApp', 'Escolha o melhor dia e horário direto com a nossa equipe.'], ['Avaliação individual', 'Entendemos sua pele, sua rotina e o que você deseja.'], ['Protocolo personalizado', 'Um plano pensado para você, com acompanhamento de perto.']],
     subtitulo: 'Tratamentos faciais e corporais com atenção a cada detalhe.',
     quem: 'clientes',

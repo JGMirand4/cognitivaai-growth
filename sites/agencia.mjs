@@ -53,6 +53,7 @@ const html = `<!doctype html>
 <meta property="og:description" content="Software sob medida, automações e agentes de IA para empresas e organizações públicas.">
 <meta property="og:locale" content="pt_BR">
 <link rel="icon" href="${FAVICON}">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'CognitivaAI', legalName: 'Cognitiva AI Ltda', taxID: '67.263.239/0001-25', url: 'https://cognitiva.dev.br/', address: { '@type': 'PostalAddress', addressLocality: 'Igarassu', addressRegion: 'PE', addressCountry: 'BR' }, telephone: '+55 81 98435-9787' })}</script>
 ${FONTES}
 <style>${CSS_BASE}
 :root{--ink:#0b0e14;--grad:linear-gradient(100deg,#7c9cff 0%,#a78bfa 45%,#5eead4 100%)}

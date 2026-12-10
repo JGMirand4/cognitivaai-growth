@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 export const ag = JSON.parse(readFileSync(ROOT + 'agencia.json', 'utf8'));
+export const EMPRESA = { razao: 'Cognitiva AI Ltda', cnpj: '67.263.239/0001-25', cidade: 'Igarassu', uf: 'PE' };
 export const SOCIOS = [
   { nome: 'João Guilherme Miranda', zap: '5581984359787', fone: '(81) 98435-9787' },
   { nome: 'Sócio', zap: '558199699667', fone: '(81) 9969-9667' },
@@ -95,7 +96,7 @@ export const footer = () => `<footer><div class="wrap">
     <div><h4>Soluções</h4><a href="/#solucoes">Software sob medida</a><a href="/#solucoes">Automação com IA</a><a href="/#solucoes">Agentes de IA</a><a href="/#publicos">Setor público</a></div>
     <div><h4>Contato</h4><a href="${zap('Olá! Vim pelo site da CognitivaAI.')}" target="_blank" rel="noopener">WhatsApp ${SOCIOS[0].fone}</a><a href="${zap('Olá! Vim pelo site da CognitivaAI.', SOCIOS[1].zap)}" target="_blank" rel="noopener">WhatsApp ${SOCIOS[1].fone}</a><a href="/#contato">Recife, PE</a></div>
   </div>
-  <div class="base"><span>© ${new Date().getFullYear()} CognitivaAI</span><span>Feito em Recife</span></div>
+  <div class="base"><span>© ${new Date().getFullYear()} Cognitiva AI Ltda · CNPJ 67.263.239/0001-25</span><span>Feito em Pernambuco</span></div>
 </div></footer>`;
 
 export const REVEAL_JS = `<script>(function(){var els=document.querySelectorAll('.rev');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});els.forEach(function(e){io.observe(e)})})();</script>`;

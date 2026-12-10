@@ -324,8 +324,44 @@ async function csvCrm(env) {
 }
 
 // ---------- roteador ----------
+// Sessão por cookie: quem abriu o link com a chave uma vez nesse aparelho entra direto em /painel
+const COOKIE = 'painel_sessao';
+async function idSessao(env) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(env.ADMIN_TOKEN + ':painel-sessao'));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const cookieSessao = v => `${COOKIE}=${v}; Path=/painel; Max-Age=${90 * 86400}; HttpOnly; Secure; SameSite=Lax`;
+function telaEntrar(erro) {
+  return new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Painel · CognitivaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;background:#0e1116;font-family:Inter,system-ui,sans-serif;color:#e6e8ec;padding:20px}
+.box{width:100%;max-width:380px;background:#161a22;border:1px solid #262c38;border-radius:20px;padding:30px}
+h1{font:700 1.4rem 'Inter Tight',sans-serif;color:#fff;margin-bottom:6px}p{color:#9aa3b2;font-size:.92rem;line-height:1.5;margin-bottom:20px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2f3746;background:#0e1116;color:#fff;font:inherit;margin-bottom:12px}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#2f5bff;color:#fff;font:600 1rem Inter,sans-serif;cursor:pointer}
+.erro{color:#ff8a8a;font-size:.88rem;margin:-4px 0 12px}</style></head><body>
+<form class="box" method="post" action="/painel/entrar"><h1>Painel comercial</h1><p>Cole a chave de acesso (a parte depois de <b>?t=</b> no link do painel). Este aparelho fica lembrado por 90 dias.</p>
+${erro ? '<div class="erro">Chave incorreta.</div>' : ''}<input type="password" name="chave" placeholder="Chave de acesso" autocomplete="current-password" required autofocus><button>Entrar</button></form></body></html>`,
+    { status: erro ? 401 : 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export async function painel(request, env, url) {
-  if (url.searchParams.get('t') !== env.ADMIN_TOKEN) return new Response('Link inválido.', { status: 401 });
+  const sessao = await idSessao(env);
+  if (url.pathname === '/painel/entrar') {
+    if (request.method !== 'POST') return telaEntrar(false);
+    const chave = String((await request.formData()).get('chave') || '').trim().replace(/^.*[?&]t=/, '');
+    if (chave !== env.ADMIN_TOKEN) return telaEntrar(true);
+    return new Response(null, { status: 303, headers: { Location: '/painel', 'Set-Cookie': cookieSessao(sessao) } });
+  }
+  const viaLink = url.searchParams.get('t') === env.ADMIN_TOKEN;
+  const viaCookie = (request.headers.get('cookie') || '').split(/;\s*/).includes(`${COOKIE}=${sessao}`);
+  if (!viaLink && !viaCookie) return telaEntrar(false);
+  const resp = await painelInterno(request, env, url);
+  if (viaLink && !viaCookie) { const r = new Response(resp.body, resp); r.headers.append('Set-Cookie', cookieSessao(sessao)); return r; }
+  return resp;
+}
+
+async function painelInterno(request, env, url) {
   const t = encodeURIComponent(env.ADMIN_TOKEN);
   const p = url.pathname;
 

@@ -102,7 +102,7 @@ export default {
     if (url.pathname === '/api/vendedor/funil') return adminFunil(request, env);
     if (url.pathname.startsWith('/api/vendedor/')) return admin(request, env, url);
     if (url.pathname === '/api/chat' && request.method === 'POST') return chat(request, env);
-    if (url.pathname === '/painel' || url.pathname === '/painel/crm.csv' || url.pathname.startsWith('/painel/crm')) return painel(request, env, url);
+    if (url.pathname === '/painel' || url.pathname === '/painel/entrar' || url.pathname === '/painel/crm.csv' || url.pathname.startsWith('/painel/crm')) return painel(request, env, url);
     // Atendente IA no WhatsApp das clínicas clientes
     const wc = url.pathname.match(/^\/webhook\/clinica\/([a-z0-9-]+)\/(.+)$/);
     if (wc && request.method === 'POST' && wc[2] === env.ADMIN_TOKEN && ZAP_POR_SLUG[wc[1]]) return webhookClinica(request, env, wc[1], ZAP_POR_SLUG[wc[1]]);

@@ -5,11 +5,35 @@ import { webhookEvolution, admin, adminFunil, cicloFunil, registrarVisita, lerCl
 import { painel } from './vendedor/painel.js';
 import { webhookClinica, paginaQR, pensar as pensarAtendente } from './vendedor/atendente.js';
 import { servirMidia, renderFinal } from './vendedor/entrega.js';
-import { LEADS } from './sites.js';
+import { LEADS, PLACES } from './sites.js';
 import agencia from '../agencia.json';
 const ZAP_POR_SLUG = Object.fromEntries(Object.values(LEADS).filter(l => l.slug).map(l => [l.slug, l.whatsapp]));
 const htmlResp = (h, extra = {}) => new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...extra } });
 // IA: usa Gemini se o secret GEMINI_API_KEY existir; senão, Workers AI (grátis até a cota diária).
+
+// Fotos reais da clínica no Google (Places API): buscadas na hora, guardadas só no cache da borda.
+async function fotoGoogle(env, ctx, request, slug, n) {
+  const placeId = PLACES[slug];
+  if (!placeId || !env.GOOGLE_PLACES_KEY) return new Response('não encontrada', { status: 404 });
+  const cache = caches.default, chave = new Request(new URL(request.url).toString());
+  const salvo = await cache.match(chave);
+  if (salvo) return salvo;
+  const r = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, { headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY, 'X-Goog-FieldMask': 'photos' } });
+  if (!r.ok) return new Response('erro ' + r.status, { status: 502 });
+  const fotos = (await r.json()).photos || [];
+  let resp;
+  if (n === 'info') {
+    resp = Response.json(fotos.map((f, i) => ({ i, w: f.widthPx, h: f.heightPx, autor: (f.authorAttributions || []).map(a => a.displayName) })), { headers: { 'Cache-Control': 'public, max-age=86400' } });
+  } else {
+    const f = fotos[+n];
+    if (!f) return new Response('não encontrada', { status: 404 });
+    const img = await fetch(`https://places.googleapis.com/v1/${f.name}/media?maxWidthPx=1600&key=${env.GOOGLE_PLACES_KEY}`);
+    if (!img.ok) return new Response('erro ' + img.status, { status: 502 });
+    resp = new Response(img.body, { headers: { 'Content-Type': img.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=604800' } });
+  }
+  ctx.waitUntil(cache.put(chave, resp.clone()));
+  return resp;
+}
 
 const LIMITE_MSGS = 10;
 const LIMITE_CHARS = 400;
@@ -118,6 +142,8 @@ export default {
       return new Response(await paginaQR(env, cli), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname.startsWith('/midia/')) return servirMidia(env, url.pathname.slice(7));
+    const fg = url.pathname.match(/^\/foto\/([a-z0-9-]+)\/(\d{1,2}|info)$/);
+    if (fg) return fotoGoogle(env, ctx, request, fg[1], fg[2]);
     const og = url.pathname.match(/^\/([a-z0-9-]+)\/og\.jpg$/);
     if (og) {
       const img = await env.VENDEDOR.get('og:' + og[1], 'arrayBuffer');

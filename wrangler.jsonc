@@ -5,6 +5,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "88b4d10d252c276ff7abf037f8a74432",
   "workers_dev": true,
+  // Mantém variáveis criadas no painel do Cloudflare (o deploy apagava as que não estão aqui)
+  "keep_vars": true,
   "routes": [
     { "pattern": "cognitiva.dev.br", "custom_domain": true },
     { "pattern": "www.cognitiva.dev.br", "custom_domain": true }

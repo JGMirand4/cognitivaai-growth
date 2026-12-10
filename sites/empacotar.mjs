@@ -36,6 +36,6 @@ for (const f of readdirSync(ROOT + 'data').filter(f => f.endsWith('-notion.json'
       previa: previaPorZap[zap] || '', slug: slug || '', curto: nomeCurto(p['Negócio'] === 'Ps estetica' ? 'PS Estética' : p['Negócio']), d0: slug && mensagens[slug] ? mensagens[slug].mensagem : '', obs: OBS[zap] || '' };
   }
 }
-writeFileSync(ROOT + 'worker/sites.js', `export const PAGINAS = ${JSON.stringify(paginas)};\nexport const DADOS = ${JSON.stringify(dados)};\nexport const LEADS = ${JSON.stringify(leads)};\n`);
+writeFileSync(ROOT + 'worker/sites.js', `export const PAGINAS = ${JSON.stringify(paginas)};\nexport const DADOS = ${JSON.stringify(dados)};\nexport const LEADS = ${JSON.stringify(leads)};\nexport const PLACES = ${JSON.stringify(Object.fromEntries(Object.entries(manifesto).map(([slug, m]) => [slug, m.placeId])))};\n`);
 console.log(Object.keys(leads).length, 'leads liberados para o vendedor IA');
 console.log(Object.keys(paginas).length - 1, 'sites empacotados,', Math.round(statSync(ROOT + 'worker/sites.js').size / 1024), 'KB');

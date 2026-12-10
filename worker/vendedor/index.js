@@ -321,7 +321,7 @@ const RETORNOS = {
     `Uma coisa que talvez passou batido: o site tem uma assistente que responde os ${l.nicho === 'Odontologia' ? 'pacientes' : 'clientes'} sozinha, até de madrugada`,
     'Testa lá no botão "Tirar dúvidas agora": pergunta se vocês abrem no sábado e vê ela respondendo',
   ],
-  D10: l => ['Vou parar de te encher por aqui rs', 'Se um dia quiser colocar o site no ar, é só me chamar. Abraço!'],
+  D10: l => ['Vou parar de te encher por aqui rs', 'Se um dia quiserem colocar o site no ar, é só me chamar. Vocês só pagam depois de ver ele pronto e aprovar. Abraço!'],
 };
 const artigoDe = nome => /^(spa|studio|est[uú]dio|espa[cç]o|n[uú]cleo|centro|consult[oó]rio|buddha|dr\.?\s|instituto|sal[aã]o|ateli[eê])/i.test(nome) ? 'o' : 'a';
 

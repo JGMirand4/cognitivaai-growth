@@ -1,6 +1,6 @@
 // Empacota dist/ em worker/sites.js (o Worker serve as páginas direto do código, sem upload de assets).
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
-import { nomeCurto } from './template.mjs';
+import { nomeExibir as nomeCurto } from './template.mjs';
 const ROOT = new URL('..', import.meta.url).pathname;
 const paginas = {}, dados = {};
 paginas[''] = readFileSync(ROOT + 'dist/index.html', 'utf8');

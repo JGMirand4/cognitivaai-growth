@@ -16,6 +16,13 @@ export function nomeCurto(nome) {
   // "Dr. Rodrigo Jucá | Precision Odontologia" -> "Dr. Rodrigo Jucá"; remove sufixos de SEO do Google Maps
   return nome.split(/\s[|•–]\s|\s-\s/)[0].trim();
 }
+// Nome para exibir: sem parênteses, sem " ," e sem CAIXA ALTA ("ROBERTA SAMPAIO" -> "Roberta Sampaio")
+const MINUSC = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em']);
+export function nomeExibir(nome) {
+  let n = nomeCurto(nome).replace(/\s*\([^)]*\)/g, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim();
+  if (n === n.toUpperCase() && /[A-Z]{4}/.test(n)) n = n.toLowerCase().split(' ').map((w, i) => i && MINUSC.has(w) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
+  return n;
+}
 const iniciais = n => n.replace(/^(dr|dra)\.?\s+/i, '').split(/\s+/).filter(w => w.length > 2 || /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const nota = n => Number(n).toFixed(1).replace('.', ',');
 
@@ -49,7 +56,7 @@ export function renderSite(d, agencia, { previa = true } = {}) {
     ? d.servicos.slice(0, 9).map((t, i) => { const m = n.servicos.find(([, tt]) => tt.toLowerCase().split(' ')[0] === String(t).toLowerCase().split(' ')[0]); return [m ? m[0] : icPadrao, String(t), m ? m[2] : '', (m && n.fotosServicos[m[1]]) || fotosServ[i % fotosServ.length]]; })
     : n.servicos.map(([i, t, p], k) => [i, t, p, n.fotosServicos[t] || fotosServ[k % fotosServ.length]]));
   const legal = d.cro ? `Responsável técnico: ${d.cro}` : n.rodapeLegal;
-  const nome = nomeCurto(d.nome);
+  const nome = nomeExibir(d.nome);
   const marcaHtml = d.logo ? `<img class="logo-img" src="${d.logo}" alt="${esc(nome)}">` : `<div class="mono">${esc(iniciais(nome))}</div>`;
   const zap = d.whatsapp ? wa(d.whatsapp, `Olá! Vim pelo site ${da(nome)} e gostaria de agendar um horário.`) : '#contato';
   const mapa = `https://www.google.com/maps?q=${encodeURIComponent(d.nome + ', ' + d.endereco)}&output=embed`;

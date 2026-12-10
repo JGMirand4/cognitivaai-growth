@@ -1,7 +1,7 @@
 // Gera prévias de sites a partir dos leads qualificados.
 // Uso: node sites/gerar.mjs data/leads-AAAA-MM-DD.json [quantidade=10] [scoreMin=90]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { renderSite, nomeCurto } from './template.mjs';
+import { renderSite, nomeCurto, nomeExibir } from './template.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const env = Object.fromEntries((existsSync(ROOT + '.env') ? readFileSync(ROOT + '.env', 'utf8') : '')
@@ -51,7 +51,7 @@ for (const l of sel) {
   writeFileSync(`${ROOT}dist/${slug}/index.html`, renderSite(d, agencia));
   // Dados que o assistente IA usa para responder (sem nada sensível)
   writeFileSync(`${ROOT}dist/${slug}/dados.json`, JSON.stringify({
-    nome: nomeCurto(l.nome), nicho: l.nicho, bairro: l.bairro, endereco: l.endereco, telefone: l.telefone,
+    nome: nomeExibir(l.nome), nicho: l.nicho, bairro: l.bairro, endereco: l.endereco, telefone: l.telefone,
     whatsapp: l.whatsapp, horarios: l.horarios, nota: l.nota, avaliacoes: l.avaliacoes,
     reviews: d.reviews.slice(0, 5).map(r => ({ nota: r.nota, texto: r.texto.slice(0, 400), autor: r.autor })), slug, nomeCompleto: l.nome,
   }));

@@ -271,40 +271,55 @@ function saudacao() {
 }
 const variante = (zap, n) => [...zap].reduce((a, c) => a + c.charCodeAt(0), 0) % n;
 const notaBr = n => Number(n).toFixed(1).replace('.', ',');
+// Quem decide: "o Dr. Mário" / "a Dra. Ana" quando o nome da clínica traz, senão genérico
+function decisor(l) {
+  const dr = (l.curto || l.nome).match(/^(Dra?)\.?\s+(\S+)/);
+  return dr ? `${dr[1] === 'Dra' ? 'a' : 'o'} ${dr[1]}. ${dr[2]}` : '';
+}
+// "a Clínica X" -> "pra Clínica X", "o Dr. Y" -> "pro Dr. Y"
+const pra = t => t.replace(/^a /, 'pra ').replace(/^o /, 'pro ');
+// Abordagem (dez/26): quem lê é a recepção. A mensagem é curta, fala do que o site FAZ (responde paciente
+// sozinho) e termina com uma pergunta fácil de responder que leva até quem decide. O cartão do link
+// (og.jpg) já mostra o site da clínica no notebook e no celular, então o texto não precisa vender o visual.
 export function aberturaD0(zap, l) {
   const nome = l.curto || l.nome;
-  // "Dr. Mário Fonseca Odontologia" -> "a clínica do Dr. Mário Fonseca"
-  const dr = nome.match(/^(Dra?\.?)\s+(\S+(?:\s+\S+)?)/);
+  const dr = (l.curto || l.nome).match(/^(Dra?\.?)\s+(\S+(?:\s+\S+)?)/);
   const ref = dr ? `a clínica ${/^Dra/.test(dr[1]) ? 'da' : 'do'} ${dr[1]} ${dr[2]}` : `${l.artigo} ${nome}`;
+  const quem = decisor(l);
+  const pac = l.nicho === 'Odontologia' ? 'paciente' : 'cliente';
   const v = [
     () => [
-      `${saudacao()}, tudo bem?`,
-      `Me chamo João, trabalho com sites aqui em Recife. Tava vendo ${ref} no Google, ${l.avaliacoes} avaliações com nota ${notaBr(l.nota)} é coisa séria hein`,
-      `Reparei que vocês ainda não têm site, aí montei um rascunho de como poderia ficar:\n${l.previa}\n\nDá uma olhada quando puder e me diz o que achou? Se não fizer sentido, sem problema nenhum`,
+      `${saudacao()}! Aqui é o João, da CognitivaAI, de Recife`,
+      `Montei uma prévia de site ${pra(ref)}, já com as avaliações de vocês no Google e uma assistente que responde ${pac} sozinha, até de madrugada:\n${l.previa}`,
+      quem ? `É só pra ver, sem custo. Consegue mostrar ${pra(quem)}?` : 'É só pra ver, sem custo. Quem cuida dessa parte aí na clínica?',
     ],
     () => [
-      `${saudacao()}! Tudo certo?`,
-      `Sou o João, faço sites pra clínicas aqui de Recife. Vi ${ref} no Google e o pessoal elogia muito vocês por lá`,
-      `Como vocês ainda não têm site, fiz um rascunho rapidinho pra vocês verem como ficaria:\n${l.previa}\n\nO que acharam?`,
+      `${saudacao()}, tudo bem? Pergunta rápida: quem cuida da parte de internet e divulgação ${ref.replace(/^(a|o) /, l.artigo === 'o' && !dr ? 'do ' : 'da ')}?`,
+      `É que fiz um site de exemplo pra vocês, com as ${l.avaliacoes} avaliações do Google e um atendimento automático que tira dúvida de ${pac} 24h:\n${l.previa}`,
+      'Se puder repassar, agradeço demais. É só uma prévia, não custa nada',
     ],
     () => [
-      `Oi, ${saudacao().toLowerCase()}!`,
-      `Aqui é o João, trabalho com criação de sites em Recife. Encontrei ${ref} pesquisando no Google, nota ${notaBr(l.nota)} com ${l.avaliacoes} avaliações, muito bom`,
-      `Vi que vocês não têm site ainda e fiz uma versão de exemplo, sem compromisso:\n${l.previa}\n\nSe puder, dá uma olhada e me fala o que achou`,
+      `Oi, ${saudacao().toLowerCase()}! Sou o João, da CognitivaAI, aqui de Recife`,
+      `Fiz um site de exemplo ${pra(ref)} que responde sozinho as perguntas que mais chegam aí no WhatsApp (horário, endereço, como agendar), até fora do expediente:\n${l.previa}`,
+      quem ? `Dá uma olhada e, se gostar, mostra ${pra(quem)}? É ${quem.startsWith('a ') ? 'ela' : 'ele'} quem decide essas coisas aí?` : 'Dá uma olhada e, se gostar, me diz com quem falo sobre isso?',
     ],
   ];
   return v[variante(zap, v.length)]();
 }
 // Retorno para quem abriu a prévia e não respondeu (não revela que sabemos da visita)
 const RETORNO_ABRIU = [
-  l => ['E aí, o que achou do site?', 'Se quiser mudar alguma coisa, tipo cores, fotos ou os serviços, me fala que eu ajusto pra ficar a cara de vocês'],
+  l => ['E aí, o que acharam do site?', 'Se quiserem mudar algo (cores, fotos, serviços) eu ajusto. E se puderem colocar fotos de vocês, fica ainda melhor'],
   l => [`Conseguiram ver como ficou o site ${l.artigo === 'o' ? 'do' : 'da'} ${l.curto || l.nome}?`, 'Qualquer ajuste que quiserem, é só falar'],
 ];
 const RETORNOS = {
-  D2: l => ['Oi! Conseguiu dar uma olhada?'],
+  D2: l => {
+    const quem = decisor(l);
+    return [quem ? `Oi! Conseguiu mostrar ${pra(quem)}?` : 'Oi! Conseguiu mostrar pra quem cuida dessa parte aí?',
+      'Se for mais fácil, me passa o contato de quem decide que eu falo direto, sem incomodar vocês'];
+  },
   D5: l => [
-    `Ah, uma coisa que esqueci de falar: tem um chatzinho no canto do site que responde as dúvidas dos ${l.nicho === 'Odontologia' ? 'pacientes' : 'clientes'} sozinho, até de madrugada`,
-    'Testa lá perguntando o horário de vocês, é bem legal de ver funcionando',
+    `Uma coisa que talvez passou batido: o site tem uma assistente que responde os ${l.nicho === 'Odontologia' ? 'pacientes' : 'clientes'} sozinha, até de madrugada`,
+    'Testa lá no botão "Tirar dúvidas agora": pergunta se vocês abrem no sábado e vê ela respondendo',
   ],
   D10: l => ['Vou parar de te encher por aqui rs', 'Se um dia quiser colocar o site no ar, é só me chamar. Abraço!'],
 };

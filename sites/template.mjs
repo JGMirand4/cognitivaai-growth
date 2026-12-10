@@ -64,7 +64,8 @@ export function renderSite(d, agencia, { previa = true } = {}) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(nome)} · ${esc(d.bairro)}, Recife">
 <meta property="og:description" content="${temNota ? `Nota ${nota(d.nota)} no Google com ${d.avaliacoes} avaliações. ` : ''}${esc(n.subtitulo)}">
-<meta property="og:image" content="${tam(imgHero, 1200).replace('fit=crop', 'fit=crop&h=630')}">
+<meta property="og:image" content="${previa && d.slug ? `https://cognitiva.dev.br/${d.slug}/og.jpg` : tam(imgHero, 1200).replace('fit=crop', 'fit=crop&h=630')}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='${pal.escura}'/><text x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='${pal.ouro}' text-anchor='middle'>${iniciais(nome)}</text></svg>`)}">
 <meta name="description" content="${esc(n.subtitulo)} ${esc(d.bairro)}, Recife.">

@@ -118,6 +118,12 @@ export default {
       return new Response(await paginaQR(env, cli), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname.startsWith('/midia/')) return servirMidia(env, url.pathname.slice(7));
+    const og = url.pathname.match(/^\/([a-z0-9-]+)\/og\.jpg$/);
+    if (og) {
+      const img = await env.VENDEDOR.get('og:' + og[1], 'arrayBuffer');
+      if (!img) return new Response('não encontrada', { status: 404 });
+      return new Response(img, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' } });
+    }
     // Site final de clientes: /<slug>/final/ (revisão) e /<slug>/ depois de publicado
     const partes = url.pathname.split('/').filter(Boolean);
     if (partes.length && ZAP_POR_SLUG[partes[0]] && (partes[1] === 'final' || partes.length === 1)) {

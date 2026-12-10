@@ -8,6 +8,7 @@ const env = Object.fromEntries((existsSync(ROOT + '.env') ? readFileSync(ROOT + 
   .split('\n').filter(Boolean).map(l => l.split(/=(.*)/s).slice(0, 2)));
 const KEY = process.env.GOOGLE_PLACES_KEY || env.GOOGLE_PLACES_KEY;
 const agencia = JSON.parse(readFileSync(ROOT + 'agencia.json', 'utf8'));
+const FOTOS_GOOGLE = existsSync(ROOT + 'data/fotos-google.json') ? JSON.parse(readFileSync(ROOT + 'data/fotos-google.json', 'utf8')) : {};
 
 const [,, arquivo, qtd = '10', minScore = '90'] = process.argv;
 const { qualificados } = JSON.parse(readFileSync(arquivo, 'utf8'));
@@ -45,7 +46,7 @@ const sel = qualificados
 const manifesto = existsSync(ROOT + 'dist/manifesto.json') ? JSON.parse(readFileSync(ROOT + 'dist/manifesto.json', 'utf8')) : {};
 for (const l of sel) {
   const slug = slugDe(l.nome);
-  const d = { ...l, slug, reviews: await reviews(l.id) };
+  const d = { ...l, slug, google: FOTOS_GOOGLE[slug], reviews: await reviews(l.id) };
   mkdirSync(`${ROOT}dist/${slug}`, { recursive: true });
   writeFileSync(`${ROOT}dist/${slug}/index.html`, renderSite(d, agencia));
   // Dados que o assistente IA usa para responder (sem nada sensível)

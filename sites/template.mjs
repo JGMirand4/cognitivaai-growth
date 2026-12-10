@@ -34,9 +34,15 @@ export function renderSite(d, agencia, { previa = true } = {}) {
   // Versão final: usa fotos, logo, serviços e CRO enviados pelo cliente
   const fotosProprias = (d.fotos || []).length > 0;
   const stock = n.imagens[(h >>> 3) % n.imagens.length];
+  // Prévia: fotos reais da clínica no Google Maps (escolhidas à mão em data/fotos-google.json), servidas pelo Worker
+  const g = !fotosProprias && d.google && d.slug ? d.google : null;
+  const gUrl = i => `https://cognitiva.dev.br/foto/${d.slug}/${i}`;
+  const gResto = g ? g.galeria.filter(i => i !== g.hero) : [];
   const [imgHero, imgSobre, imgDet] = fotosProprias
     ? [d.fotos[0], d.fotos[1] || d.fotos[0], d.fotos[2] || stock[2]]
+    : g ? [g.hero != null ? gUrl(g.hero) : stock[0], gResto[0] != null ? gUrl(gResto[0]) : stock[1], gResto[1] != null ? gUrl(gResto[1]) : stock[2]]
     : stock;
+  const galeria = g ? gResto.slice(2, 8) : [];
   const fotosServ = Object.values(n.fotosServicos);
   const icPadrao = d.nicho === 'Odontologia' ? 'dente' : 'folha';
   const servicos = ((d.servicos || []).length
@@ -182,6 +188,11 @@ section{padding:110px 0}
 .sv:hover .mais .ico{transform:translateX(4px)}
 .arraste{display:none}
 /* sobre */
+.espaco .topo-sec{max-width:720px;margin-bottom:34px}.espaco h2{font-size:clamp(1.9rem,3.6vw,2.8rem);margin-top:12px}
+.grade-esp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grade-esp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block;background:var(--clara)}
+.espaco h2 em{font-style:normal;color:var(--cor)}
+.fonte-esp{font-size:.78rem;color:var(--suave);margin-top:14px}
+@media(max-width:760px){.grade-esp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px}.grade-esp img{flex:0 0 78%;scroll-snap-align:center;grid-column:auto!important}}
 .sobre{background:linear-gradient(180deg,var(--fundo),var(--clara) 60%,var(--fundo))}
 .sobre .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:80px;align-items:center}
 .cola{position:relative;padding:0 0 70px 0}
@@ -450,6 +461,11 @@ ${previa ? `<div class="previa"><span>✨ Prévia criada pela <b>${esc(agencia.n
   </div>
 </div></section>
 
+${galeria.length >= 2 ? `<section class="espaco" id="espaco"><div class="wrap">
+  <div class="topo-sec rev"><span class="eyebrow">Nosso espaço</span><h2>Conheça ${esc(artigo(nome))} <em>${esc(nome)}</em> por dentro</h2></div>
+  <div class="grade-esp rev d1" style="grid-template-columns:repeat(${galeria.length === 4 ? 2 : Math.min(galeria.length, 3)},1fr)">${galeria.map(i => `<img src="${gUrl(i)}" alt="Espaço ${esc(da(nome))}" loading="lazy" width="800" height="600">`).join('')}</div>
+  <p class="fonte-esp">Fotos do perfil ${esc(da(nome))} no Google Maps${g.autores.length ? ` · ${esc(g.autores.slice(0, 4).join(', '))}` : ''}</p>
+</div></section>` : ''}
 <section class="passos-sec"><div class="wrap">
   <div class="titulo rev"><span class="eyebrow">Primeira visita</span><h2>Simples do <em>começo</em> ao fim</h2><p>Em três passos você sai com tudo esclarecido e um plano feito para você.</p></div>
   <div class="passos">${n.passos.map(([t, p], i) => `<div class="passo rev d${i}"><div class="n">0${i + 1}</div><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
@@ -514,7 +530,7 @@ ${reviews.length ? `<section class="depos" id="depoimentos"><div class="wrap">
     <div><h4>Endereço</h4><p>${esc(d.endereco)}</p></div>
     <div><h4>Contato</h4><p>${d.whatsapp ? `<a href="${zap}" target="_blank" rel="noopener">WhatsApp</a><br>` : ''}${tel ? `<a href="tel:${esc(tel)}">${esc(d.telefone)}</a>` : ''}</p></div>
   </div>
-  <div class="legal">© ${new Date().getFullYear()} ${esc(nome)}${legal ? ` · ${esc(legal)}` : ''} · ${fotosProprias ? 'Fotos dos serviços ilustrativas' : 'Fotos ilustrativas'}: Unsplash · Site e assistente IA por <b>${esc(agencia.nome)}</b></div>
+  <div class="legal">© ${new Date().getFullYear()} ${esc(nome)}${legal ? ` · ${esc(legal)}` : ''} · ${fotosProprias ? 'Fotos dos serviços ilustrativas' : g ? 'Fotos da clínica: Google Maps · Fotos dos serviços ilustrativas' : 'Fotos ilustrativas'}: Unsplash · Site e assistente IA por <b>${esc(agencia.nome)}</b></div>
 </div></footer>
 
 <div class="flutua" id="flutua">

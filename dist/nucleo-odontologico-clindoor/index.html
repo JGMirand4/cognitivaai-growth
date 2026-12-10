@@ -121,6 +121,11 @@ section{padding:110px 0}
 .sv:hover .mais .ico{transform:translateX(4px)}
 .arraste{display:none}
 /* sobre */
+.espaco .topo-sec{max-width:720px;margin-bottom:34px}.espaco h2{font-size:clamp(1.9rem,3.6vw,2.8rem);margin-top:12px}
+.grade-esp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grade-esp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block;background:var(--clara)}
+.espaco h2 em{font-style:normal;color:var(--cor)}
+.fonte-esp{font-size:.78rem;color:var(--suave);margin-top:14px}
+@media(max-width:760px){.grade-esp{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px}.grade-esp img{flex:0 0 78%;scroll-snap-align:center;grid-column:auto!important}}
 .sobre{background:linear-gradient(180deg,var(--fundo),var(--clara) 60%,var(--fundo))}
 .sobre .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:80px;align-items:center}
 .cola{position:relative;padding:0 0 70px 0}
@@ -388,6 +393,7 @@ section{padding:110px 0}
     </div>
   </div>
 </div></section>
+
 
 <section class="passos-sec"><div class="wrap">
   <div class="titulo rev"><span class="eyebrow">Primeira visita</span><h2>Simples do <em>começo</em> ao fim</h2><p>Em três passos você sai com tudo esclarecido e um plano feito para você.</p></div>
